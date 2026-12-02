@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+// Acceptance check for the AdSense "Phase 0" tasks (F0.x).
+// Usage: node scripts/adsense-phase0-check.mjs [baseUrl]   (default http://localhost:3000)
+// Optional env: NUXT_PUBLIC_ADSENSE_ID (same value the server was started with) makes the
+// ads.txt check stricter: it then must serve that publisher ID.
+//
+// To add a check for a new task: push an entry to CHECKS with the F0.x id. `run(ctx)` returns
+// nothing on success and throws an Error (message = what is wrong) on failure.
+// ctx helpers: ctx.base, ctx.urls (all sitemap paths), ctx.get(path, opts), ctx.html(path).
+
+const BASE = (process.argv[2] || process.env.CHECK_BASE_URL || 'http://localhost:3000').replace(
+  /\/$/,
+  ''
+)
+const EXPECTED_ADS_ID = process.env.NUXT_PUBLIC_ADSENSE_ID || ''
+
+const cache = new Map()
+
+async function get(path, { redirect = 'manual', accept = 'text/html' } = {}) {
+  const key = `${redirect}|${accept}|${path}`
+  if (!cache.has(key)) {
+    cache.set(
+      key,
+      fetch(`${BASE}${path}`, { redirect, headers: { accept } }).then(async (res) => ({
+        status: res.status,
+        location: res.headers.get('location'),
+        body: await res.text(),
+      }))
+    )
+  }
+  return cache.get(key)
+}
+
+async function html(path) {
+  const res = await get(path)
+  if (res.status !== 200) throw new Error(`${path} respondeu ${res.status}, esperado 200`)
+  return res.body
+}
+
+const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim())
+const pathOf = (u) => {
+  try {
+    const url = new URL(u, BASE)
+    return url.pathname + url.search
+  } catch {
+    return u
+  }
+}
+
+// Reads sitemap_index.xml -> every child sitemap -> every <loc>. Returns paths.
+async function readSitemap() {
+  const index = await get('/sitemap_index.xml')
+  if (index.status !== 200) throw new Error(`/sitemap_index.xml respondeu ${index.status}`)
+  const children = locs(index.body).map(pathOf)
+  const urls = []
+  for (const child of children) {
+    const res = await get(child)
+    if (res.status !== 200) throw new Error(`${child} respondeu ${res.status}`)
+    urls.push(...locs(res.body).map(pathOf))
+  }
+  return { children, urls: [...new Set(urls)] }
+}
+
+const fail = (msg) => {
+  throw new Error(msg)
+}
+const list = (items) => items.slice(0, 5).join(', ') + (items.length > 5 ? ', ...' : '')
+
+const CHECKS = [
+  {
+    id: 'F0.1',
+    name: 'Nenhuma página do sitemap mostra placeholder "Ad slot" nem <ins> sem publisher ID',
+    async run(ctx) {
+      if (!ctx.urls.length) fail('sitemap vazio')
+      const bad = []
+      for (const url of ctx.urls) {
+        const body = await html(url)
+        if (/Ad slot/i.test(body)) bad.push(`${url} (texto "Ad slot")`)
+        else if (!EXPECTED_ADS_ID && /class="adsbygoogle/.test(body)) bad.push(`${url} (<ins>)`)
+        else if (!EXPECTED_ADS_ID && /data-slot=/.test(body)) bad.push(`${url} (wrapper data-slot)`)
+      }
+      if (bad.length) fail(`${bad.length} página(s) com placeholder: ${list(bad)}`)
+    },
+  },
+  {
+    id: 'F0.2',
+    name: '/ads.txt: 404 sem publisher ID; com ID, linha google.com correta',
+    async run() {
+      const res = await get('/ads.txt', { redirect: 'follow' })
+      if (!EXPECTED_ADS_ID) {
+        if (res.status !== 404) fail(`sem ID esperado 404, veio ${res.status}: ${res.body.trim()}`)
+        return
+      }
+      const id = EXPECTED_ADS_ID.replace(/^ca-/, '')
+      const expected = `google.com, ${id}, DIRECT, f08c47fec0942fa0`
+      if (res.status !== 200) fail(`com ID esperado 200, veio ${res.status}`)
+      if (res.body.trim() !== expected) fail(`esperado "${expected}", veio "${res.body.trim()}"`)
+      if (!/^google\.com, pub-\d+, DIRECT, f08c47fec0942fa0$/.test(res.body.trim()))
+        fail('formato inválido (esperado pub-<dígitos>)')
+    },
+  },
+  {
+    id: 'F0.3',
+    name: 'es/en fora do ar: sitemap, hreflang e 301 para pt-br',
+    async run(ctx) {
+      const errors = []
+
+      const index = (await get('/sitemap_index.xml')).body
+      if (/es-ES|en-US/.test(index)) errors.push('sitemap_index ainda lista es-ES/en-US')
+      for (const name of ['es-ES', 'en-US', 'es', 'en']) {
+        const res = await get(`/__sitemap__/${name}.xml`)
+        if (res.status === 200) errors.push(`/__sitemap__/${name}.xml ainda existe (200)`)
+      }
+      const esEnUrls = ctx.urls.filter((u) => /^\/(es|en)(\/|$)/.test(u))
+      if (esEnUrls.length) errors.push(`sitemap contém ${esEnUrls.length} URL(s) es/en: ${list(esEnUrls)}`)
+
+      const hreflangBad = []
+      for (const url of ['/pt-br', ...ctx.urls]) {
+        const body = await html(url)
+        if (/hreflang="(es|en)(-[A-Za-z]+)?"/i.test(body)) hreflangBad.push(url)
+        else if (/<link[^>]+rel="alternate"[^>]+href="[^"]*\/(es|en)(\/|")/.test(body))
+          hreflangBad.push(url)
+      }
+      if (hreflangBad.length) errors.push(`hreflang es/en em: ${list(hreflangBad)}`)
+
+      const redirects = [
+        ['/es', '/pt-br'],
+        ['/en', '/pt-br'],
+        ['/es/', '/pt-br'],
+        ['/es/finanzas', '/pt-br/financas'],
+        ['/en/games', '/pt-br/jogos'],
+        ['/es/finanzas/tool/calculadora-interes', '/pt-br/financas/tool/calculadora-juros'],
+        ['/en/data-generator/tool/data-generator', '/pt-br/gerador-de-dados/tool/gerador-de-dados'],
+        ['/es/juegos/blog/qualquer-coisa', '/pt-br'],
+        ['/en/pagina-inexistente', '/pt-br'],
+      ]
+      for (const [from, to] of redirects) {
+        const res = await get(from)
+        const target = res.location ? pathOf(res.location).replace(/\/$/, '') : null
+        if (res.status !== 301) errors.push(`${from}: esperado 301, veio ${res.status}`)
+        else if (target !== to) errors.push(`${from}: 301 para ${target}, esperado ${to}`)
+      }
+
+      if (errors.length) fail(errors.join(' | '))
+    },
+  },
+  {
+    id: 'F0.4',
+    name: 'Artigos não emitem alternates/links para /es ou /en',
+    async run(ctx) {
+      const articles = ctx.urls.filter((u) => /\/blog\//.test(u))
+      if (!articles.length) fail('nenhum artigo encontrado no sitemap')
+      const bad = []
+      for (const url of articles) {
+        const body = await html(url)
+        if (/href="[^"]*\/(es|en)\//.test(body) || /rel="alternate"[^>]*hreflang/.test(body))
+          bad.push(url)
+      }
+      if (bad.length) fail(`alternates para es/en em: ${list(bad)}`)
+    },
+  },
+  {
+    id: 'F0.7',
+    name: 'Gerador de dados posicionado como QA: sem frases de risco, aviso visível, nicho jogos corrigido',
+    async run(ctx) {
+      const errors = []
+      const risky = [/passa em/i, /cpf v[aá]lido/i, /dados falsos/i, /dados fake/i]
+      for (const url of ctx.urls) {
+        const body = await html(url)
+        for (const re of risky) if (re.test(body)) errors.push(`${url} contém ${re}`)
+      }
+
+      const tool = ctx.urls.find((u) => /\/gerador-de-dados\/tool\/gerador-de-dados$/.test(u))
+      if (!tool) errors.push('página da ferramenta gerador-de-dados não está no sitemap')
+      else {
+        const body = await html(tool)
+        const noDetails = body.replace(/<details[\s\S]*?<\/details>/g, '')
+        const m = noDetails.match(/<[^>]+data-notice="test-data-only"[^>]*>([\s\S]*?)<\/(?:div|aside|p|section)>/)
+        if (!m) errors.push('aviso visível (data-notice="test-data-only") ausente fora de <details>')
+        else if (!/171/.test(m[1]) || !/307/.test(m[1]))
+          errors.push('aviso não cita os arts. 171/307 do Código Penal')
+      }
+
+      const jogos = ctx.urls.find((u) => /^\/pt-br\/jogos$/.test(u))
+      if (jogos) {
+        const body = await html(jogos)
+        if (/geradores? de dados/i.test(body)) errors.push('/pt-br/jogos ainda cita "geradores de dados"')
+      } else errors.push('hub /pt-br/jogos não está no sitemap')
+
+      if (errors.length) fail(errors.join(' | '))
+    },
+  },
+]
+
+async function main() {
+  const only = process.argv.slice(3)
+  console.log(`Base: ${BASE}`)
+  let sitemap
+  try {
+    sitemap = await readSitemap()
+  } catch (err) {
+    console.error(`Erro ao ler o sitemap: ${err.message}`)
+    process.exit(2)
+  }
+  console.log(`Sitemap: ${sitemap.children.length} arquivo(s), ${sitemap.urls.length} URL(s)\n`)
+  const ctx = { base: BASE, urls: sitemap.urls, get, html }
+
+  let failed = 0
+  for (const check of CHECKS) {
+    if (only.length && !only.includes(check.id)) continue
+    try {
+      await check.run(ctx)
+      console.log(`PASS ${check.id}  ${check.name}`)
+    } catch (err) {
+      failed++
+      console.log(`FAIL ${check.id}  ${check.name}\n       -> ${err.message}`)
+    }
+  }
+  console.log(failed ? `\n${failed} check(s) falharam.` : '\nTodos os checks passaram.')
+  process.exit(failed ? 1 : 0)
+}
+
+main().catch((err) => {
+  console.error('Erro inesperado:', err)
+  process.exit(2)
+})
