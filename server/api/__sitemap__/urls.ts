@@ -11,6 +11,12 @@ const hreflangByLocale: Record<Locale, string> = {
   en: 'en-US',
 }
 
+const authorsByLocale: Record<Locale, 'authors_ptbr' | 'authors_es' | 'authors_en'> = {
+  'pt-br': 'authors_ptbr',
+  es: 'authors_es',
+  en: 'authors_en',
+}
+
 const collectionByLocale: Record<Locale, 'blog_ptbr' | 'blog_es' | 'blog_en'> = {
   'pt-br': 'blog_ptbr',
   es: 'blog_es',
@@ -39,6 +45,13 @@ export default defineSitemapEventHandler(async (event) => {
       })
     }
 
+    const blogPathByLocale = Object.fromEntries(
+      locales.map((locale) => [locale, `${nichePathByLocale[locale]}/blog`])
+    ) as Record<Locale, string>
+    for (const locale of locales) {
+      urls.push({ loc: blogPathByLocale[locale], alternatives: alternativesFor(blogPathByLocale) })
+    }
+
     for (const tool of tools.filter((t) => t.nicheId === niche.id)) {
       const toolPathByLocale = Object.fromEntries(
         locales.map((locale) => [
@@ -60,6 +73,13 @@ export default defineSitemapEventHandler(async (event) => {
     const articles = await queryCollection(event, collectionByLocale[locale]).all()
     for (const article of articles) {
       urls.push({ loc: article.path })
+    }
+  }
+
+  for (const locale of locales) {
+    const authors = await queryCollection(event, authorsByLocale[locale]).all()
+    for (const author of authors) {
+      urls.push({ loc: author.path })
     }
   }
 
