@@ -13,6 +13,8 @@ const BASE = (process.argv[2] || process.env.CHECK_BASE_URL || 'http://localhost
   ''
 )
 const EXPECTED_ADS_ID = process.env.NUXT_PUBLIC_ADSENSE_ID || ''
+// Same value the server was started with (NUXT_PUBLIC_GA_ID); empty = analytics must be off.
+const EXPECTED_GA_ID = process.env.NUXT_PUBLIC_GA_ID || ''
 
 const cache = new Map()
 
@@ -70,7 +72,8 @@ const list = (items) => items.slice(0, 5).join(', ') + (items.length > 5 ? ', ..
 // --- helpers for F0.6 / F0.8 / F0.9 -------------------------------------------------------
 const isTool = (u) => /^\/pt-br\/[^/]+\/tool\/[^/]+$/.test(u)
 const isArticle = (u) => /^\/pt-br\/[^/]+\/blog\/.+/.test(u)
-const isNicheHub = (u) => /^\/pt-br\/(?!autor$)[^/]+$/.test(u)
+const INSTITUTIONAL = ['sobre', 'contato', 'privacidade', 'termos']
+const isNicheHub = (u) => /^\/pt-br\/(?!autor$)[^/]+$/.test(u) && !INSTITUTIONAL.includes(u.split('/')[2])
 
 function mainText(body) {
   const m = body.match(/<main[\s\S]*?<\/main>/) || body.match(/<article[\s\S]*?<\/article>/)
@@ -318,6 +321,92 @@ const CHECKS = [
         if (!/<nav[^>]+aria-label="Breadcrumb"/i.test(body)) errors.push(`${url}: breadcrumb visível ausente`)
       }
       if (errors.length) fail(errors.slice(0, 12).join(' | ') + (errors.length > 12 ? ` | (+${errors.length - 12})` : ''))
+    },
+  },
+  {
+    id: 'F0.5',
+    name: 'Páginas institucionais (sobre, contato, privacidade, termos): 200, sitemap, rodapé, SEO e conteúdo da política',
+    async run(ctx) {
+      const errors = []
+      const paths = INSTITUTIONAL.map((s) => `/pt-br/${s}`)
+      for (const p of paths) {
+        const res = await get(p)
+        if (res.status !== 200) {
+          errors.push(`${p} respondeu ${res.status}`)
+          continue
+        }
+        if (!ctx.urls.includes(p)) errors.push(`${p} não está no sitemap`)
+        const title = (res.body.match(/<title>([^<]*)<\/title>/) || [])[1]
+        if (!title || !title.trim()) errors.push(`${p}: <title> ausente`)
+        if (!/<meta[^>]+name="description"[^>]+content="[^"]{30,}"/.test(res.body))
+          errors.push(`${p}: meta description ausente/curta`)
+        if (!res.body.includes(`<link rel="canonical" href="https://nerdifica.com${p}">`))
+          errors.push(`${p}: canonical incorreto`)
+        if (!/<h1[^>]*>[\s\S]*?\S[\s\S]*?<\/h1>/.test(res.body)) errors.push(`${p}: sem <h1>`)
+      }
+      const noFooter = []
+      for (const url of ctx.urls) {
+        const footer = ((await html(url)).match(/<footer[\s\S]*?<\/footer>/) || [''])[0]
+        const missing = paths.filter((p) => !footer.includes(`href="${p}"`))
+        if (missing.length) noFooter.push(`${url} (falta ${missing.join(', ')})`)
+      }
+      if (noFooter.length) errors.push(`rodapé sem links em ${noFooter.length} página(s): ${list(noFooter)}`)
+
+      const policy = await get('/pt-br/privacidade')
+      if (policy.status === 200) {
+        const text = mainText(policy.body)
+        for (const word of ['cookies', 'Google', 'terceiros', 'LGPD', 'Google Fonts', 'Google Analytics'])
+          if (!text.includes(word)) errors.push(`política não menciona "${word}"`)
+        for (const href of [
+          'https://policies.google.com/technologies/partner-sites',
+          'https://adssettings.google.com',
+          'https://www.aboutads.info',
+        ])
+          if (!policy.body.includes(`href="${href}`)) errors.push(`política sem link para ${href}`)
+        if (!policy.body.includes('contato@nerdifica.com')) errors.push('política sem e-mail de contato')
+      }
+      const terms = await get('/pt-br/termos')
+      if (terms.status === 200 && !/teste/i.test(mainText(terms.body)))
+        errors.push('termos não mencionam uso do gerador para testes')
+      if (errors.length) fail(errors.join(' | '))
+    },
+  },
+  {
+    id: 'F0.12',
+    name: 'GA4 + Consent Mode v2: desligado sem NUXT_PUBLIC_GA_ID; com ID, consent default (EEE/UK/CH) antes do config',
+    async run(ctx) {
+      const errors = []
+      const pages = ['/pt-br', ...ctx.urls]
+      if (!EXPECTED_GA_ID) {
+        for (const url of pages) {
+          const body = await html(url)
+          if (/googletagmanager|gtag\(|google-analytics|dataLayer/i.test(body))
+            errors.push(`${url} referencia Google Analytics/gtag sem ID configurado`)
+        }
+        if (errors.length) fail(list(errors))
+        return
+      }
+      const eea = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH']
+      for (const url of pages) {
+        const body = await html(url)
+        const loader = body.indexOf(`googletagmanager.com/gtag/js?id=${EXPECTED_GA_ID}`)
+        const def = body.indexOf("'consent','default'")
+        const cfg = body.indexOf(`'config','${EXPECTED_GA_ID}'`)
+        if (loader < 0) errors.push(`${url}: loader gtag.js ausente`)
+        else if (def < 0 || cfg < 0) errors.push(`${url}: consent default ou config ausente`)
+        else if (!(def < cfg && def < loader)) errors.push(`${url}: consent default não vem antes do config/loader`)
+        else {
+          const region = (body.match(/region['"]?\s*:\s*\[([^\]]*)\]/) || [])[1] || ''
+          const codes = region.match(/[A-Z]{2}/g) || []
+          const miss = eea.filter((c) => !codes.includes(c))
+          if (miss.length) errors.push(`${url}: region sem ${miss.join(',')}`)
+          for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage'])
+            if (!new RegExp(`${k}['"]?\s*:\s*['"]denied['"]`).test(body)) errors.push(`${url}: ${k} não está denied`)
+          if (!/send_page_view['"]?\s*:\s*false/.test(body)) errors.push(`${url}: send_page_view deveria ser false (page_view manual por rota)`)
+        }
+        if (errors.length > 4) break
+      }
+      if (errors.length) fail(list(errors))
     },
   },
 ]
