@@ -1,11 +1,11 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
 
-if (config.public.adsensePublisherId) {
+if (config.public.adsenseId) {
   useHead({
     script: [
       {
-        src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.public.adsensePublisherId}`,
+        src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.public.adsenseId}`,
         async: true,
         crossorigin: 'anonymous',
       },

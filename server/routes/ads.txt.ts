@@ -1,7 +1,7 @@
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig(event)
   // Accepts "pub-123", "ca-pub-123" or just the digits; ads.txt wants "pub-<digits>".
-  const raw = String(config.public.adsensePublisherId ?? '')
+  const raw = String(config.public.adsenseId ?? '')
     .trim()
     .replace(/^ca-/, '')
   const digits = raw.replace(/^pub-/, '')

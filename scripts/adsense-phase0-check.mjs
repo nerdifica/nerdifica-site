@@ -129,9 +129,16 @@ const CHECKS = [
       const bad = []
       for (const url of ctx.urls) {
         const body = await html(url)
+        const noSlots = !EXPECTED_ADS_ID || !SLOT_ENVS.length // no publisher ID, or ID without slot
         if (/Ad slot/i.test(body)) bad.push(`${url} (texto "Ad slot")`)
-        else if (!EXPECTED_ADS_ID && /class="adsbygoogle/.test(body)) bad.push(`${url} (<ins>)`)
-        else if (!EXPECTED_ADS_ID && /data-slot=/.test(body)) bad.push(`${url} (wrapper data-slot)`)
+        else if (noSlots && /class="adsbygoogle/.test(body)) bad.push(`${url} (<ins> sem ID de publisher/slot)`)
+        else if (noSlots && /data-slot=/.test(body)) bad.push(`${url} (wrapper data-slot sem ID de publisher/slot)`)
+      }
+      if (EXPECTED_ADS_ID && SLOT_ENVS.length) {
+        const bodies = await Promise.all(['/pt-br', ...ctx.urls].map((u) => html(u)))
+        for (const [key, id] of SLOT_ENVS)
+          if (!bodies.some((b) => b.includes(`data-ad-slot="${id}"`)))
+            bad.push(`${key}=${id} configurado em runtime mas nenhum <ins data-ad-slot="${id}"> no HTML`)
       }
       if (bad.length) fail(`${bad.length} página(s) com placeholder: ${list(bad)}`)
     },
@@ -145,7 +152,8 @@ const CHECKS = [
         if (res.status !== 404) fail(`sem ID esperado 404, veio ${res.status}: ${res.body.trim()}`)
         return
       }
-      const id = EXPECTED_ADS_ID.replace(/^ca-/, '')
+      // ads.txt wants pub-<digits>; the env may be ca-pub-<digits>, pub-<digits> or only digits
+      const id = `pub-${EXPECTED_ADS_ID.replace(/^ca-/, '').replace(/^pub-/, '')}`
       const expected = `google.com, ${id}, DIRECT, f08c47fec0942fa0`
       if (res.status !== 200) fail(`com ID esperado 200, veio ${res.status}`)
       if (res.body.trim() !== expected) fail(`esperado "${expected}", veio "${res.body.trim()}"`)
@@ -437,19 +445,66 @@ const CHECKS = [
       for (const url of pages) {
         const body = await html(url)
         const loader = body.indexOf(`googletagmanager.com/gtag/js?id=${EXPECTED_GA_ID}`)
-        const def = body.indexOf("'consent','default'")
+        const defaults = [...body.matchAll(/gtag\('consent','default',(\{[^}]*\})\)/g)].map((m) => ({
+          index: m.index,
+          value: (() => {
+            try {
+              return JSON.parse(m[1])
+            } catch {
+              return null
+            }
+          })(),
+        }))
         const cfg = body.indexOf(`'config','${EXPECTED_GA_ID}'`)
+        const keys = ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage']
         if (loader < 0) errors.push(`${url}: loader gtag.js ausente`)
-        else if (def < 0 || cfg < 0) errors.push(`${url}: consent default ou config ausente`)
-        else if (!(def < cfg && def < loader)) errors.push(`${url}: consent default não vem antes do config/loader`)
+        else if (defaults.length !== 2 || cfg < 0 || defaults.some((d) => !d.value))
+          errors.push(`${url}: esperava 2 consent default (com region e resto do mundo) e config; achei ${defaults.length} default(s)`)
         else {
-          const region = (body.match(/region['"]?\s*:\s*\[([^\]]*)\]/) || [])[1] || ''
-          const codes = region.match(/[A-Z]{2}/g) || []
+          const [withRegion, rest] = defaults
+          if (!Array.isArray(withRegion.value.region)) errors.push(`${url}: 1º consent default deveria ter region`)
+          else if (rest.value.region) errors.push(`${url}: 2º consent default (resto do mundo) não deve ter region`)
+          else if (!(withRegion.index < rest.index && rest.index < cfg && cfg < loader))
+            errors.push(`${url}: ordem esperada: default com region, default resto do mundo, config, loader gtag.js`)
+          const codes = Array.isArray(withRegion.value.region) ? withRegion.value.region : []
           const miss = eea.filter((c) => !codes.includes(c))
           if (miss.length) errors.push(`${url}: region sem ${miss.join(',')}`)
-          for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage'])
-            if (!new RegExp(`${k}['"]?\s*:\s*['"]denied['"]`).test(body)) errors.push(`${url}: ${k} não está denied`)
+          for (const k of keys) {
+            if (withRegion.value[k] !== 'denied') errors.push(`${url}: ${k} com region deveria ser denied`)
+            if (rest.value[k] !== EXPECTED_GA_REST)
+              errors.push(`${url}: ${k} no resto do mundo deveria ser ${EXPECTED_GA_REST}`)
+          }
+          if (withRegion.value.wait_for_update !== 500 || rest.value.wait_for_update !== 500)
+            errors.push(`${url}: wait_for_update deveria ser 500`)
+          if (!/ads_data_redaction['"]?\s*,\s*true/.test(body)) errors.push(`${url}: ads_data_redaction ausente`)
           if (!/send_page_view['"]?\s*:\s*false/.test(body)) errors.push(`${url}: send_page_view deveria ser false (page_view manual por rota)`)
+        }
+        if (errors.length > 4) break
+      }
+      if (errors.length) fail(list(errors))
+    },
+  },
+  {
+    id: 'ADS-ORDER',
+    name: 'Com ID do AdSense: adsbygoogle.js no HTML; com GA também, o consent default vem antes dele',
+    async run(ctx) {
+      if (!EXPECTED_ADS_ID) {
+        const bad = []
+        for (const url of ['/pt-br', ...ctx.urls])
+          if (/adsbygoogle\.js/.test(await html(url))) bad.push(url)
+        if (bad.length) fail(`adsbygoogle.js sem ID configurado em: ${list(bad)}`)
+        return
+      }
+      const errors = []
+      for (const url of ['/pt-br', ...ctx.urls]) {
+        const body = await html(url)
+        const ads = body.indexOf('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
+        if (ads < 0) errors.push(`${url}: adsbygoogle.js ausente`)
+        else if (!body.includes(`client=${EXPECTED_ADS_ID}`)) errors.push(`${url}: client= diferente do ID configurado`)
+        else if (EXPECTED_GA_ID) {
+          const def = body.indexOf("'consent','default'")
+          if (def < 0) errors.push(`${url}: consent default ausente`)
+          else if (def > ads) errors.push(`${url}: adsbygoogle.js aparece antes do consent default`)
         }
         if (errors.length > 4) break
       }

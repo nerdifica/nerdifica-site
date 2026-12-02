@@ -124,13 +124,17 @@ export default defineNuxtConfig({
       // Consent Mode default outside the EEA/UK/CH ('denied' or 'granted'); EEA/UK/CH is always
       // denied. 'denied' is the conservative choice until a CMP/lawyer decides for Brazil (LGPD).
       gaConsentRest: process.env.NUXT_PUBLIC_GA_CONSENT_REST || 'denied',
-      adsensePublisherId: process.env.NUXT_PUBLIC_ADSENSE_ID || '',
+      // AdSense publisher ID (ca-pub-XXXXXXXXXXXXXXXX). Overridable at runtime by
+      // NUXT_PUBLIC_ADSENSE_ID (same name as at build time). Empty = no AdSense script, ads.txt 404.
+      adsenseId: process.env.NUXT_PUBLIC_ADSENSE_ID || '',
       // Numeric AdSense ad-unit IDs per named slot (see AdSlot.vue); empty = slot renders nothing.
+      // Keys are camelCase so the runtime env names are valid shell names:
+      // NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM / _NICHE_BOTTOM / _TOOL_BOTTOM / _BLOG_BOTTOM.
       adsenseSlots: {
-        'home-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_HOME_BOTTOM || '',
-        'niche-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_NICHE_BOTTOM || '',
-        'tool-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM || '',
-        'blog-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_BLOG_BOTTOM || '',
+        homeBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM || '',
+        nicheBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM || '',
+        toolBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM || '',
+        blogBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM || '',
       },
     },
   },
