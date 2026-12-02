@@ -8,6 +8,9 @@ if (config.public.adsenseId) {
         src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.public.adsenseId}`,
         async: true,
         crossorigin: 'anonymous',
+        // Loaded at the end of <body>: always after the Consent Mode defaults, which live in <head>.
+        // (tagPriority did not reorder the async <script src> relative to the inline script.)
+        tagPosition: 'bodyClose',
       },
     ],
   })
@@ -22,6 +25,8 @@ if (isValidGaId(gaId)) {
     script: [
       {
         key: 'ga-consent',
+        // Consent defaults must be the first script in <head>, before any Google tag (AdSense).
+        tagPriority: 'critical',
         innerHTML: buildConsentScript(gaId, gaConsentRest === 'granted' ? 'granted' : 'denied'),
       },
     ],
