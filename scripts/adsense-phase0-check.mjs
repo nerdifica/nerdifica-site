@@ -66,6 +66,39 @@ const fail = (msg) => {
 }
 const list = (items) => items.slice(0, 5).join(', ') + (items.length > 5 ? ', ...' : '')
 
+
+// --- helpers for F0.6 / F0.8 / F0.9 -------------------------------------------------------
+const isTool = (u) => /^\/pt-br\/[^/]+\/tool\/[^/]+$/.test(u)
+const isArticle = (u) => /^\/pt-br\/[^/]+\/blog\/.+/.test(u)
+const isNicheHub = (u) => /^\/pt-br\/(?!autor$)[^/]+$/.test(u)
+
+function mainText(body) {
+  const m = body.match(/<main[\s\S]*?<\/main>/) || body.match(/<article[\s\S]*?<\/article>/)
+  if (!m) return ''
+  return m[0]
+    .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, 'x')
+}
+const countWords = (text) => (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,-]*/gu) || []).length
+
+function jsonLdNodes(body) {
+  const nodes = []
+  for (const m of body.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      const data = JSON.parse(m[1])
+      const arr = Array.isArray(data) ? data : data['@graph'] ? data['@graph'] : [data]
+      nodes.push(...arr)
+    } catch {
+      /* ignore invalid JSON here; other checks would notice */
+    }
+  }
+  return nodes
+}
+const hasType = (node, type) => [].concat(node['@type'] || []).includes(type)
+
 const CHECKS = [
   {
     id: 'F0.1',
@@ -189,6 +222,102 @@ const CHECKS = [
       } else errors.push('hub /pt-br/jogos não está no sitemap')
 
       if (errors.length) fail(errors.join(' | '))
+    },
+  },
+  {
+    id: 'F0.6',
+    name: 'Guia SSR em cada ferramenta (>= 600 palavras em <main>) e aviso educativo em finanças',
+    async run(ctx) {
+      const tools = ctx.urls.filter(isTool)
+      if (tools.length < 3) fail(`esperava >= 3 ferramentas no sitemap, achei ${tools.length}`)
+      const errors = []
+      for (const url of tools) {
+        const words = countWords(mainText(await html(url)))
+        if (words < 600) errors.push(`${url}: ${words} palavras (< 600)`)
+      }
+      const finance = tools.filter((u) => /^\/pt-br\/financas\//.test(u))
+      if (!finance.length) errors.push('nenhuma ferramenta de finanças no sitemap')
+      const noticeOf = (body) =>
+        (body.match(/<[^>]+data-notice="[^"]*"[^>]*>([\s\S]*?)<\/(?:div|aside|p|section)>/) || [])[1] || ''
+      const articles = ctx.urls.filter((u) => isArticle(u) && /^\/pt-br\/financas\//.test(u))
+      for (const url of [...finance, ...articles]) {
+        const notice = noticeOf(await html(url))
+        if (!/recomenda[çc][ãa]o de investimento/i.test(notice) || !/fontes oficiais/i.test(notice))
+          errors.push(`${url}: aviso educativo de finanças ausente (precisa citar "recomendação de investimento" e "fontes oficiais")`)
+      }
+      if (errors.length) fail(errors.join(' | '))
+    },
+  },
+  {
+    id: 'F0.8',
+    name: 'Todo artigo mostra autor e data, tem JSON-LD Article com author; página de autor existe',
+    async run(ctx) {
+      const articles = ctx.urls.filter(isArticle)
+      if (!articles.length) fail('nenhum artigo no sitemap')
+      const errors = []
+      let authorLink = null
+      for (const url of articles) {
+        const body = await html(url)
+        const author = body.match(/<[^>]+data-article-author[^>]*>([\s\S]*?)<\/[a-z]+>/)
+        if (!author || !author[1].replace(/<[^>]+>/g, '').trim()) errors.push(`${url}: autor visível ausente`)
+        if (!/<time[^>]+datetime="\d{4}-\d{2}-\d{2}/.test(body)) errors.push(`${url}: <time datetime> ausente`)
+        const nodes = jsonLdNodes(body)
+        const article = nodes.find((n) => hasType(n, 'Article'))
+        if (!article) errors.push(`${url}: JSON-LD Article ausente`)
+        else {
+          const a = [].concat(article.author || [])[0]
+          const resolved = a && a['@id'] && !a.name ? nodes.find((n) => n['@id'] === a['@id']) : a
+          if (!resolved || !resolved.name) errors.push(`${url}: Article sem author.name`)
+          if (!article.datePublished) errors.push(`${url}: Article sem datePublished`)
+        }
+        const href = body.match(/href="(\/pt-br\/autor\/[^"#?]+)"/)
+        if (!href) errors.push(`${url}: link para página de autor ausente`)
+        else authorLink ||= href[1]
+      }
+      if (authorLink) {
+        if (!ctx.urls.includes(authorLink)) errors.push(`${authorLink} não está no sitemap`)
+        const res = await get(authorLink)
+        if (res.status !== 200) errors.push(`${authorLink} respondeu ${res.status}`)
+        else if (!/<h1[^>]*>[\s\S]*?\S[\s\S]*?<\/h1>/.test(res.body)) errors.push(`${authorLink} sem <h1>`)
+      }
+      if (errors.length) fail(errors.join(' | '))
+    },
+  },
+  {
+    id: 'F0.9',
+    name: 'Listagem de artigos por nicho, hub com ferramentas e artigos, inlinks e BreadcrumbList',
+    async run(ctx) {
+      const errors = []
+      const hubs = ctx.urls.filter(isNicheHub)
+      const articles = ctx.urls.filter(isArticle)
+      if (!hubs.length) fail('nenhum hub de nicho no sitemap')
+      for (const hub of hubs) {
+        const list = `${hub}/blog`
+        if (!ctx.urls.includes(list)) errors.push(`${list} não está no sitemap`)
+        const res = await get(list)
+        if (res.status !== 200) errors.push(`${list} respondeu ${res.status}`)
+        const hubBody = await html(hub)
+        if (!hubBody.includes(`href="${list}"`)) errors.push(`${hub} não linka ${list}`)
+        for (const u of ctx.urls.filter((x) => x.startsWith(`${hub}/tool/`)))
+          if (!hubBody.includes(`href="${u}`)) errors.push(`${hub} não linka a ferramenta ${u}`)
+        for (const u of articles.filter((x) => x.startsWith(`${hub}/blog/`)))
+          if (res.status === 200 && !res.body.includes(`href="${u}"`)) errors.push(`${list} não lista ${u}`)
+      }
+      // every article needs an inlink from some page other than the home
+      const others = ctx.urls.filter((u) => u !== '/pt-br')
+      const bodies = await Promise.all(others.map((u) => get(u).then((r) => [u, r.body])))
+      for (const article of articles) {
+        const linkedBy = bodies.filter(([u, b]) => u !== article && b.includes(`href="${article}"`))
+        if (!linkedBy.length) errors.push(`${article}: sem inlink além da home`)
+      }
+      // BreadcrumbList (JSON-LD) + visible breadcrumb on tools and articles
+      for (const url of [...ctx.urls.filter(isTool), ...articles]) {
+        const body = await html(url)
+        const crumb = jsonLdNodes(body).find((n) => hasType(n, 'BreadcrumbList'))
+        if (!crumb || !(crumb.itemListElement || []).length) errors.push(`${url}: JSON-LD BreadcrumbList ausente`)
+        if (!/<nav[^>]+aria-label="Breadcrumb"/i.test(body)) errors.push(`${url}: breadcrumb visível ausente`)
+      }
+      if (errors.length) fail(errors.slice(0, 12).join(' | ') + (errors.length > 12 ? ` | (+${errors.length - 12})` : ''))
     },
   },
 ]
