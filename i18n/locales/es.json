@@ -19,7 +19,12 @@
     "latestArticles": "Últimos artículos"
   },
   "footer": {
-    "explore": "Explorar"
+    "explore": "Explorar",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "privacy": "Política de privacidad",
+    "terms": "Términos de uso",
+    "institutional": "Institucional"
   },
   "tool": {
     "howToUse": "Cómo usar",
@@ -42,5 +47,8 @@
   },
   "breadcrumb": {
     "label": "Breadcrumb"
+  },
+  "institutional": {
+    "updatedAt": "Actualizado el"
   }
 }

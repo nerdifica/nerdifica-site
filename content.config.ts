@@ -55,8 +55,33 @@ const authorSchema = z.object({
   draft_review: z.boolean().optional(),
 })
 
+// Institutional pages (about, contact, privacy, terms): content/<locale>/institucional/<slug>.md,
+// served at /<locale>/<slug> by thin pages in app/pages that render <InstitutionalPage>.
+const institutionalSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  // ISO day (YYYY-MM-DD) of the last substantive edit; shown on the page when present.
+  updatedAt: z.string().optional(),
+  draft_review: z.boolean().optional(),
+})
+
 export default defineContentConfig({
   collections: {
+    institutional_ptbr: defineCollection({
+      type: 'page',
+      source: 'pt-br/institucional/*.md',
+      schema: institutionalSchema,
+    }),
+    institutional_es: defineCollection({
+      type: 'page',
+      source: 'es/institucional/*.md',
+      schema: institutionalSchema,
+    }),
+    institutional_en: defineCollection({
+      type: 'page',
+      source: 'en/institucional/*.md',
+      schema: institutionalSchema,
+    }),
     blog_ptbr: defineCollection({
       type: 'page',
       source: 'pt-br/*/blog/**/*.md',

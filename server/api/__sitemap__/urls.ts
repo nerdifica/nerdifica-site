@@ -17,6 +17,15 @@ const authorsByLocale: Record<Locale, 'authors_ptbr' | 'authors_es' | 'authors_e
   en: 'authors_en',
 }
 
+const institutionalByLocale: Record<
+  Locale,
+  'institutional_ptbr' | 'institutional_es' | 'institutional_en'
+> = {
+  'pt-br': 'institutional_ptbr',
+  es: 'institutional_es',
+  en: 'institutional_en',
+}
+
 const collectionByLocale: Record<Locale, 'blog_ptbr' | 'blog_es' | 'blog_en'> = {
   'pt-br': 'blog_ptbr',
   es: 'blog_es',
@@ -80,6 +89,14 @@ export default defineSitemapEventHandler(async (event) => {
     const authors = await queryCollection(event, authorsByLocale[locale]).all()
     for (const author of authors) {
       urls.push({ loc: author.path })
+    }
+  }
+
+  // Institutional pages live at /<locale>/<slug>; the file is content/<locale>/institucional/<slug>.md.
+  for (const locale of locales) {
+    const pages = await queryCollection(event, institutionalByLocale[locale]).all()
+    for (const page of pages) {
+      urls.push({ loc: `/${locale}/${page.path.split('/').pop()}` })
     }
   }
 
