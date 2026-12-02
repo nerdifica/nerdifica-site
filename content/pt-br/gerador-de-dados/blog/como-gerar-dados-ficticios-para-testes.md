@@ -13,6 +13,7 @@ faq:
   - question: Para que serve o dígito verificador nos CPFs de teste?
     answer: Ele permite testar a validação do seu próprio sistema. Com dígitos corretos, você confirma que o formulário aceita um CPF bem formado e, alterando um dígito, que ele rejeita um inválido. Esses números servem só para ambientes de teste e homologação, nunca para cadastros ou documentos reais.
 publishedAt: '2026-07-24'
+author: nerdifica
 draft_review: true # REVISAR: texto de risco reescrito por agente (F0.7); precisa de revisão humana
 ---
 

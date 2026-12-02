@@ -12,6 +12,7 @@ faq:
   - question: Quem começa tem vantagem?
     answer: Sim, o primeiro jogador tem uma leve vantagem, mas ela desaparece se o segundo jogador responder corretamente.
 publishedAt: '2026-07-24'
+author: nerdifica
 ---
 
 ## As regras
