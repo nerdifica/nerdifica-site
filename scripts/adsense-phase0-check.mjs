@@ -131,7 +131,7 @@ const CHECKS = [
         ['/en/games', '/pt-br/jogos'],
         ['/es/finanzas/tool/calculadora-interes', '/pt-br/financas/tool/calculadora-juros'],
         ['/en/data-generator/tool/data-generator', '/pt-br/gerador-de-dados/tool/gerador-de-dados'],
-        ['/es/juegos/blog/qualquer-coisa', '/pt-br'],
+        ['/es/juegos/blog/qualquer-coisa', '/pt-br/jogos'],
         ['/en/pagina-inexistente', '/pt-br'],
       ]
       for (const [from, to] of redirects) {
@@ -153,8 +153,9 @@ const CHECKS = [
       const bad = []
       for (const url of articles) {
         const body = await html(url)
-        if (/href="[^"]*\/(es|en)\//.test(body) || /rel="alternate"[^>]*hreflang/.test(body))
-          bad.push(url)
+        const langs = [...body.matchAll(/rel="alternate"[^>]*hreflang="([^"]+)"/g)].map((m) => m[1])
+        const foreign = langs.some((l) => !['x-default', 'pt', 'pt-BR'].includes(l))
+        if (foreign || /href="[^"]*\/(es|en)\//.test(body)) bad.push(url)
       }
       if (bad.length) fail(`alternates para es/en em: ${list(bad)}`)
     },
@@ -175,8 +176,8 @@ const CHECKS = [
       else {
         const body = await html(tool)
         const noDetails = body.replace(/<details[\s\S]*?<\/details>/g, '')
-        const m = noDetails.match(/<[^>]+data-notice="test-data-only"[^>]*>([\s\S]*?)<\/(?:div|aside|p|section)>/)
-        if (!m) errors.push('aviso visível (data-notice="test-data-only") ausente fora de <details>')
+        const m = noDetails.match(/<[^>]+data-notice="tool-notice"[^>]*>([\s\S]*?)<\/(?:div|aside|p|section)>/)
+        if (!m) errors.push('aviso visível (data-notice="tool-notice") ausente fora de <details>')
         else if (!/171/.test(m[1]) || !/307/.test(m[1]))
           errors.push('aviso não cita os arts. 171/307 do Código Penal')
       }

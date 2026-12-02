@@ -1,9 +1,10 @@
 import { defineSitemapEventHandler } from '#imports'
-import { niches, tools } from '#niches-sitemap-data'
+import { enabledLocales, niches, tools } from '#niches-sitemap-data'
 import type { SitemapUrlInput } from '@nuxtjs/sitemap'
 import type { Locale } from '~/types/niche'
 
-const locales: Locale[] = ['pt-br', 'es', 'en']
+// Only live locales go into the sitemap/hreflang; es/en are switched off (nuxt.config.ts).
+const locales = (['pt-br', 'es', 'en'] as Locale[]).filter((locale) => enabledLocales.includes(locale))
 const hreflangByLocale: Record<Locale, string> = {
   'pt-br': 'pt-BR',
   es: 'es-ES',

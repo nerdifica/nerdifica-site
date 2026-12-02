@@ -20,6 +20,11 @@ if (!article.value) {
   throw createError({ statusCode: 404, statusMessage: 'Article not found' })
 }
 
+// Articles exist only in the locale they were written in: declare just this locale so that no
+// alternate (hreflang) links to missing translations are emitted, even if es/en are re-enabled.
+const setI18nParams = useSetI18nParams()
+setI18nParams({ [locale.value]: { niche: route.params.niche, slug: route.params.slug } })
+
 useSeoMeta({
   title: article.value.title,
   description: article.value.description,

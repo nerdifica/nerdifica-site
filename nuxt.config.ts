@@ -37,6 +37,24 @@ async function buildNichesSitemapData() {
   return { niches, tools }
 }
 
+// Locales that are live. Spanish and English translations stay in the code base (i18n/locales,
+// per-niche/tool configs) but are switched off: they are not routed, not in the sitemap, have no
+// hreflang, and /es and /en answer 301 to the pt-br equivalent (see
+// server/middleware/disabled-locale-redirect.ts). Build-time switch, e.g.
+// NUXT_ENABLED_LOCALES=pt-br,es to bring Spanish back once it has reviewed content.
+const ALL_LOCALES = [
+  { code: 'pt-br', language: 'pt-BR', name: 'Português', file: 'pt-br.json' },
+  { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
+  { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+]
+const requestedLocales = (process.env.NUXT_ENABLED_LOCALES || 'pt-br')
+  .split(',')
+  .map((code) => code.trim())
+  .filter(Boolean)
+const enabledLocales = ALL_LOCALES.filter(
+  (locale) => locale.code === 'pt-br' || requestedLocales.includes(locale.code)
+)
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -47,7 +65,7 @@ export default defineNuxtConfig({
       const { niches, tools } = await buildNichesSitemapData()
       nitroConfig.virtual ||= {}
       nitroConfig.virtual['#niches-sitemap-data'] = () =>
-        `export const niches = ${JSON.stringify(niches)}\nexport const tools = ${JSON.stringify(tools)}\n`
+        `export const niches = ${JSON.stringify(niches)}\nexport const tools = ${JSON.stringify(tools)}\nexport const enabledLocales = ${JSON.stringify(enabledLocales.map((l) => l.code))}\n`
     },
   },
 
@@ -93,11 +111,7 @@ export default defineNuxtConfig({
   i18n: {
     baseUrl: 'https://nerdifica.com',
     experimental: { strictSeo: true },
-    locales: [
-      { code: 'pt-br', language: 'pt-BR', name: 'Português', file: 'pt-br.json' },
-      { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
-    ],
+    locales: enabledLocales,
     defaultLocale: 'pt-br',
     strategy: 'prefix',
   },
@@ -106,6 +120,13 @@ export default defineNuxtConfig({
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000',
       adsensePublisherId: process.env.NUXT_PUBLIC_ADSENSE_ID || '',
+      // Numeric AdSense ad-unit IDs per named slot (see AdSlot.vue); empty = slot renders nothing.
+      adsenseSlots: {
+        'home-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_HOME_BOTTOM || '',
+        'niche-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_NICHE_BOTTOM || '',
+        'tool-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM || '',
+        'blog-bottom': process.env.NUXT_PUBLIC_ADSENSE_SLOT_BLOG_BOTTOM || '',
+      },
     },
   },
 })
