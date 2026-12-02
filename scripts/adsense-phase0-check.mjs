@@ -1,20 +1,38 @@
 #!/usr/bin/env node
 // Acceptance check for the AdSense "Phase 0" tasks (F0.x).
-// Usage: node scripts/adsense-phase0-check.mjs [baseUrl]   (default http://localhost:3000)
-// Optional env: NUXT_PUBLIC_ADSENSE_ID (same value the server was started with) makes the
-// ads.txt check stricter: it then must serve that publisher ID.
+// Usage: node scripts/adsense-phase0-check.mjs [baseUrl] [--allow-placeholders] [CHECK_ID ...]
+//   (baseUrl default http://localhost:3000)
+//
+// Optional env (give the script the SAME values the server was started with; the server reads
+// them at runtime, no rebuild needed):
+//   NUXT_PUBLIC_ADSENSE_ID                  makes the ads.txt / AdSense-script checks stricter
+//   NUXT_PUBLIC_ADSENSE_SLOTS_<KEY>         KEY = HOME_BOTTOM | NICHE_BOTTOM | TOOL_BOTTOM | BLOG_BOTTOM
+//   NUXT_PUBLIC_GA_ID, NUXT_PUBLIC_GA_CONSENT_REST   GA4 / Consent Mode checks
+//
+// PLACEHOLDERS is the "ready to merge" gate: it fails while any page still shows a draft
+// marker ([SEU NOME], [SUA BIO], [CIDADE/UF], [DATA DE VIGÊNCIA], [PRAZO DE RETENÇÃO ...], with or
+// without brackets). `--allow-placeholders` (or ALLOW_PLACEHOLDERS=1) downgrades it to a warning
+// for development.
 //
 // To add a check for a new task: push an entry to CHECKS with the F0.x id. `run(ctx)` returns
 // nothing on success and throws an Error (message = what is wrong) on failure.
 // ctx helpers: ctx.base, ctx.urls (all sitemap paths), ctx.get(path, opts), ctx.html(path).
 
-const BASE = (process.argv[2] || process.env.CHECK_BASE_URL || 'http://localhost:3000').replace(
+const ARGS = process.argv.slice(2)
+const ALLOW_PLACEHOLDERS =
+  ARGS.includes('--allow-placeholders') || /^(1|true)$/i.test(process.env.ALLOW_PLACEHOLDERS || '')
+const POSITIONAL = ARGS.filter((a) => !a.startsWith('--'))
+const BASE = (POSITIONAL[0] || process.env.CHECK_BASE_URL || 'http://localhost:3000').replace(
   /\/$/,
   ''
 )
 const EXPECTED_ADS_ID = process.env.NUXT_PUBLIC_ADSENSE_ID || ''
 // Same value the server was started with (NUXT_PUBLIC_GA_ID); empty = analytics must be off.
 const EXPECTED_GA_ID = process.env.NUXT_PUBLIC_GA_ID || ''
+const EXPECTED_GA_REST = process.env.NUXT_PUBLIC_GA_CONSENT_REST === 'granted' ? 'granted' : 'denied'
+const SLOT_ENVS = Object.entries(process.env).filter(
+  ([k, v]) => k.startsWith('NUXT_PUBLIC_ADSENSE_SLOTS_') && /^\d+$/.test(v || '')
+)
 
 const cache = new Map()
 
@@ -175,6 +193,35 @@ const CHECKS = [
         const target = res.location ? pathOf(res.location).replace(/\/$/, '') : null
         if (res.status !== 301) errors.push(`${from}: esperado 301, veio ${res.status}`)
         else if (target !== to) errors.push(`${from}: 301 para ${target}, esperado ${to}`)
+      }
+
+      // query string is preserved; look-alike prefixes are NOT locales and must not redirect
+      for (const [from, to] of [
+        ['/es/finanzas?utm_source=x&a=1', '/pt-br/financas?utm_source=x&a=1'],
+        ['/en/games?ref=y', '/pt-br/jogos?ref=y'],
+        ['/es?q=1', '/pt-br?q=1'],
+      ]) {
+        const res = await get(from)
+        const target = res.location ? pathOf(res.location) : null
+        if (res.status !== 301) errors.push(`${from}: esperado 301, veio ${res.status}`)
+        else if (target !== to) errors.push(`${from}: 301 para ${target}, esperado ${to}`)
+      }
+      for (const from of ['/espanol', '/english', '/espanol/x', '/en-us', '/esx']) {
+        const res = await get(from)
+        if (res.status === 301 || res.status === 302 || res.location)
+          errors.push(`${from}: não é locale, não deveria redirecionar (${res.status} -> ${res.location})`)
+        if (res.status >= 500) errors.push(`${from}: ${res.status}`)
+      }
+      // malformed percent-encoding must never be a 500 (disabled locales still 301 to /pt-br)
+      for (const from of ['/pt-br/%zz', '/pt-br/%E0', '/pt-br/%', '/pt-br/financas/%zz', '/%zz']) {
+        const res = await get(from)
+        if (res.status >= 500) errors.push(`${from}: ${res.status} (esperado nunca 5xx)`)
+      }
+      for (const from of ['/es/%zz', '/en/%zz', '/es/%E0', '/en/finanzas/%zz', '/es/%', '/es/finanzas/tool/%zz']) {
+        const res = await get(from)
+        if (res.status >= 500) errors.push(`${from}: ${res.status} (esperado 301)`)
+        else if (res.status !== 301 || pathOf(res.location || '').split('?')[0].replace(/\/$/, '') !== '/pt-br')
+          errors.push(`${from}: esperado 301 para /pt-br, veio ${res.status} -> ${res.location}`)
       }
 
       if (errors.length) fail(errors.join(' | '))
@@ -412,7 +459,7 @@ const CHECKS = [
 ]
 
 async function main() {
-  const only = process.argv.slice(3)
+  const only = POSITIONAL.slice(1)
   console.log(`Base: ${BASE}`)
   let sitemap
   try {
@@ -431,11 +478,15 @@ async function main() {
       await check.run(ctx)
       console.log(`PASS ${check.id}  ${check.name}`)
     } catch (err) {
+      if (check.warnOnly?.() === true) {
+        console.log(`WARN ${check.id}  ${check.name}\n       -> ${err.message}`)
+        continue
+      }
       failed++
       console.log(`FAIL ${check.id}  ${check.name}\n       -> ${err.message}`)
     }
   }
-  console.log(failed ? `\n${failed} check(s) falharam.` : '\nTodos os checks passaram.')
+  console.log(failed ? `\n${failed} check(s) falharam.` : '\nTodos os checks passaram (avisos não contam).')
   process.exit(failed ? 1 : 0)
 }
 
