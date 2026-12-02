@@ -15,6 +15,8 @@ const articleSchema = z.object({
     .default([]),
   publishedAt: z.string(),
   updatedAt: z.string().optional(),
+  // Marks text drafted by an agent that still needs human review (see adsense/03-fase0-execucao.md).
+  draft_review: z.boolean().optional(),
 })
 
 export default defineContentConfig({

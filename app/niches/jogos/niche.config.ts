@@ -14,8 +14,8 @@ export default {
     en: 'Games',
   },
   description: {
-    'pt-br': 'Jogos rápidos e geradores de dados para testes e diversão.',
-    es: 'Juegos rápidos y generadores de datos para pruebas y diversión.',
-    en: 'Quick games and data generators for testing and fun.',
+    'pt-br': 'Jogos rápidos para jogar direto no navegador, sem cadastro.',
+    es: 'Juegos rápidos para jugar directamente en el navegador, sin registro.',
+    en: 'Quick games to play right in your browser, no sign-up.',
   },
 } satisfies NicheConfig

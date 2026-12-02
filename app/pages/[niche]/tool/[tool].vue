@@ -34,6 +34,14 @@ useSeoMeta({
       {{ tool.name[locale] }}
     </h1>
     <p class="mt-3 text-ink-700">{{ tool.description[locale] }}</p>
+    <p
+      v-if="tool.notice"
+      role="note"
+      data-notice="tool-notice"
+      class="mt-4 rounded-control border border-border bg-surface px-4 py-3 text-sm text-ink-700"
+    >
+      {{ tool.notice[locale] }}
+    </p>
 
     <div class="mt-8 rounded-card border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
       <ClientOnly>

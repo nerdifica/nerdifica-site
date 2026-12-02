@@ -23,5 +23,7 @@ export interface ToolConfig {
   description: LocalizedText
   keywords: Record<Locale, string[]>
   faq: ToolFaqEntry[]
+  /** Always-visible notice rendered above the tool (SSR, no click needed). */
+  notice?: LocalizedText
   component: () => Promise<unknown>
 }
