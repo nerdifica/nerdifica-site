@@ -8,6 +8,8 @@ export interface NicheConfig {
   slug: LocalizedText
   name: LocalizedText
   description: LocalizedText
+  /** Fixed educational notice shown on the niche's articles (e.g. finance: not investment advice). */
+  notice?: LocalizedText
 }
 
 export interface ToolFaqEntry {

@@ -7,7 +7,11 @@
   },
   "niche": {
     "tools": "Ferramentas",
-    "articles": "Artigos"
+    "articles": "Artigos",
+    "allArticles": "Ver todos os artigos",
+    "noArticles": "Ainda não há artigos neste nicho.",
+    "blogTitle": "Artigos de {niche}",
+    "blogDescription": "Artigos e guias do nicho {niche}: explicações passo a passo e exemplos práticos."
   },
   "home": {
     "subheadline": "Artigos, minijogos, ferramentas e muito mais",
@@ -19,11 +23,24 @@
   },
   "tool": {
     "howToUse": "Como usar",
-    "faq": "Perguntas frequentes"
+    "faq": "Perguntas frequentes",
+    "guide": "Guia"
   },
   "error": {
     "title": "Página não encontrada",
     "description": "A página que você procura não existe ou foi movida.",
     "backHome": "Voltar para o início"
+  },
+  "article": {
+    "by": "Por",
+    "publishedAt": "Publicado em",
+    "updatedAt": "Atualizado em",
+    "sources": "Fontes",
+    "aboutAuthor": "Sobre o autor",
+    "viewProfile": "Ver perfil e artigos",
+    "authorArticles": "Artigos de {name}"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb"
   }
 }
