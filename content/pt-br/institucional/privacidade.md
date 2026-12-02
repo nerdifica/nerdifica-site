@@ -25,13 +25,13 @@ Esta política explica quais dados o Nerdifica (nerdifica.com) trata, para quê,
 
 **Dados de uso (analytics).** Quando o Google Analytics 4 está ativo, ele coleta dados como páginas visitadas, tempo na página, tipo de dispositivo, navegador, idioma e localização aproximada, por meio de identificadores e cookies. Esse recurso só é carregado quando o responsável o ativa, e, nas regiões em que a lei exige consentimento prévio, os cookies de medição ficam desativados até a sua autorização (ver seção 5).
 
-**Armazenamento local.** O site guarda no seu navegador, em armazenamento local (localStorage), a sua preferência de tema claro ou escuro. Essa informação fica só no seu dispositivo.
+**Preferências no seu navegador.** O site guarda no seu navegador a preferência de tema claro ou escuro (armazenamento local, localStorage) e a preferência de idioma (cookie `i18n_redirected`). Essas informações ficam só no seu dispositivo e não identificam você.
 
 ## 3. Cookies
 
 Cookies são pequenos arquivos que o navegador guarda a pedido de um site. Dividimos assim:
 
-**Cookies e armazenamento próprios.** O Nerdifica não define cookies próprios de rastreamento ou de publicidade. O único dado guardado pelo site é a preferência de tema, descrita acima.
+**Cookies e armazenamento próprios.** O Nerdifica define apenas um cookie funcional próprio, `i18n_redirected`, que lembra o idioma do site, além da preferência de tema guardada em armazenamento local. Não definimos cookies próprios de rastreamento ou de publicidade.
 
 **Cookies de terceiros.** Quando recursos de terceiros estão ativos, os próprios terceiros podem definir cookies ou ler identificadores do seu navegador:
 

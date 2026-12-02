@@ -13,6 +13,21 @@ if (config.public.adsensePublisherId) {
   })
 }
 
+// GA4 + Consent Mode v2 (F0.12). Off (no script, no cookie) unless NUXT_PUBLIC_GA_ID is set.
+// One inline script sets the consent defaults and only then injects gtag.js (a separate async
+// <script src> would be hoisted above the inline one by unhead).
+const { gaId, gaConsentRest } = config.public
+if (isValidGaId(gaId)) {
+  useHead({
+    script: [
+      {
+        key: 'ga-consent',
+        innerHTML: buildConsentScript(gaId, gaConsentRest === 'granted' ? 'granted' : 'denied'),
+      },
+    ],
+  })
+}
+
 useSeoMeta({
   ogImage: 'https://nerdifica.com/brand/logo-full.png',
 })

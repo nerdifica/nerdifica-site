@@ -119,6 +119,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000',
+      // GA4 measurement ID (G-XXXXXXXXXX). Empty = no Google Analytics script and no cookies.
+      gaId: process.env.NUXT_PUBLIC_GA_ID || '',
+      // Consent Mode default outside the EEA/UK/CH ('denied' or 'granted'); EEA/UK/CH is always
+      // denied. 'denied' is the conservative choice until a CMP/lawyer decides for Brazil (LGPD).
+      gaConsentRest: process.env.NUXT_PUBLIC_GA_CONSENT_REST || 'denied',
       adsensePublisherId: process.env.NUXT_PUBLIC_ADSENSE_ID || '',
       // Numeric AdSense ad-unit IDs per named slot (see AdSlot.vue); empty = slot renders nothing.
       adsenseSlots: {
