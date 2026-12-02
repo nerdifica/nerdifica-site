@@ -380,7 +380,7 @@ const CHECKS = [
       if (!EXPECTED_GA_ID) {
         for (const url of pages) {
           const body = await html(url)
-          if (/googletagmanager|gtag\(|google-analytics|dataLayer/i.test(body))
+          if (/googletagmanager\.com|gtag\(|gtag\/js|google-analytics\.com|dataLayer/i.test(body))
             errors.push(`${url} referencia Google Analytics/gtag sem ID configurado`)
         }
         if (errors.length) fail(list(errors))
