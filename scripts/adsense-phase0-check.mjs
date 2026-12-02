@@ -456,6 +456,26 @@ const CHECKS = [
       if (errors.length) fail(list(errors))
     },
   },
+  {
+    id: 'PLACEHOLDERS',
+    name: 'Nenhum marcador de rascunho ([SEU NOME], [SUA BIO], [CIDADE/UF], [DATA DE VIGÊNCIA], [PRAZO DE RETENÇÃO...]) no HTML',
+    // Gate for "ready to merge". The markdown renderer swallows the brackets, so the HTML shows
+    // the bare words; match with or without brackets. Warning only with --allow-placeholders.
+    warnOnly: () => ALLOW_PLACEHOLDERS,
+    async run(ctx) {
+      const markers = /SEU NOME|SUA BIO|CIDADE\/UF|DATA DE VIG[ÊE]NCIA|PRAZO DE RETEN[ÇC][ÃA]O/g
+      const found = []
+      for (const url of ['/pt-br', ...ctx.urls]) {
+        const hits = new Set((await html(url)).match(markers) || [])
+        if (hits.size) found.push(`${url}: ${[...hits].join(', ')}`)
+      }
+      if (found.length)
+        fail(
+          `${found.length} página(s) com marcador de rascunho (o dono precisa preencher):\n         ` +
+            [...new Set(found)].join('\n         ')
+        )
+    },
+  },
 ]
 
 async function main() {
