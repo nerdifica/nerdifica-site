@@ -68,7 +68,7 @@ Você pode impedir a coleta do Google Analytics instalando o [complemento de des
 
 ## 6. Google Fonts
 
-As fontes de texto do site (Space Grotesk, Inter e IBM Plex Mono) são carregadas do **Google Fonts**, a partir dos servidores `fonts.googleapis.com` e `fonts.gstatic.com`. Ao abrir uma página, o seu navegador se conecta a esses servidores e, por isso, o Google recebe o seu endereço IP e dados técnicos da requisição, como navegador e página de origem. Segundo o Google, o Google Fonts não define cookies e não usa esses dados para personalizar anúncios. Mais informações: [Privacidade do Google Fonts](https://developers.google.com/fonts/faq/privacy).
+As fontes de texto do site (Poppins, Inter e IBM Plex Mono) são carregadas do **Google Fonts**, a partir dos servidores `fonts.googleapis.com` e `fonts.gstatic.com`. Ao abrir uma página, o seu navegador se conecta a esses servidores e, por isso, o Google recebe o seu endereço IP e dados técnicos da requisição, como navegador e página de origem. Segundo o Google, o Google Fonts não define cookies e não usa esses dados para personalizar anúncios. Mais informações: [Privacidade do Google Fonts](https://developers.google.com/fonts/faq/privacy).
 
 ## 7. Para que usamos os dados e bases legais (LGPD)
 

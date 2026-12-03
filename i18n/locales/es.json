@@ -2,8 +2,7 @@
   "nav": {
     "home": "Inicio",
     "blog": "Blog",
-    "menuLabel": "Menú",
-    "themeToggle": "Cambiar tema"
+    "menuLabel": "Menú"
   },
   "niche": {
     "tools": "Herramientas",

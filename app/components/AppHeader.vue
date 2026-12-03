@@ -2,16 +2,9 @@
 const { locale, t } = useI18n()
 const { getAllNiches } = useNiches()
 const route = useRoute()
-const colorMode = useColorMode()
 
 const niches = getAllNiches()
 const isMenuOpen = ref(false)
-const isDark = computed(() => colorMode.value === 'dark')
-
-const isMounted = ref(false)
-onMounted(() => {
-  isMounted.value = true
-})
 
 watch(
   () => route.fullPath,
@@ -19,10 +12,6 @@ watch(
     isMenuOpen.value = false
   }
 )
-
-function toggleTheme() {
-  colorMode.preference = isDark.value ? 'light' : 'dark'
-}
 </script>
 
 <template>
@@ -45,28 +34,9 @@ function toggleTheme() {
         >
           {{ niche.name[locale] }}
         </NuxtLink>
-
-        <button
-          type="button"
-          class="flex h-10 w-10 items-center justify-center rounded-control text-ink-950 hover:bg-primary-50 dark:text-white dark:hover:bg-white/5"
-          :aria-label="t('nav.themeToggle')"
-          @click="toggleTheme"
-        >
-          <Icon v-if="isMounted" :name="isDark ? 'i-heroicons-sun' : 'i-heroicons-moon'" class="h-6 w-6" />
-          <span v-else class="block h-6 w-6" />
-        </button>
       </nav>
 
       <div class="flex items-center gap-2 md:hidden">
-        <button
-          type="button"
-          class="flex h-10 w-10 items-center justify-center rounded-control text-ink-950 hover:bg-primary-50 dark:text-white dark:hover:bg-white/5"
-          :aria-label="t('nav.themeToggle')"
-          @click="toggleTheme"
-        >
-          <Icon v-if="isMounted" :name="isDark ? 'i-heroicons-sun' : 'i-heroicons-moon'" class="h-6 w-6" />
-          <span v-else class="block h-6 w-6" />
-        </button>
 
         <button
           type="button"
