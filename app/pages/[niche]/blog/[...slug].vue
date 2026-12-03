@@ -89,6 +89,7 @@ useSchemaOrg([
         :bio="author?.description ?? ''"
         :role="author?.role"
         :path="authorPath"
+        :image="author?.image"
       />
 
       <AdSlot ad-slot="blog-bottom" class="mt-12" />
