@@ -52,6 +52,8 @@ const authorSchema = z.object({
   name: z.string(),
   description: z.string(),
   role: z.string().optional(),
+  // Photo base path in public/ without size/extension (see AuthorAvatar.vue).
+  image: z.string().optional(),
   draft_review: z.boolean().optional(),
 })
 

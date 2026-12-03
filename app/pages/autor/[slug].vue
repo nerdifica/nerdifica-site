@@ -30,6 +30,7 @@ useSchemaOrg([
     name: author.value.name,
     url: `https://nerdifica.com${path}`,
     description: author.value.description,
+    ...(author.value.image ? { image: `https://nerdifica.com${author.value.image}-640.jpg` } : {}),
   }),
 ])
 </script>
@@ -39,8 +40,13 @@ useSchemaOrg([
     <AppBreadcrumb
       :items="[{ name: t('nav.home'), to: `/${locale}` }, { name: author.name }]"
     />
-    <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">{{ author.name }}</h1>
-    <p v-if="author.role" class="mt-3"><span class="pill">{{ author.role }}</span></p>
+    <div class="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-8 sm:text-left">
+      <AuthorAvatar v-if="author.image" :src="author.image" :alt="author.name" :size="176" eager />
+      <div>
+        <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">{{ author.name }}</h1>
+        <p v-if="author.role" class="mt-3"><span class="pill">{{ author.role }}</span></p>
+      </div>
+    </div>
     <ContentRenderer
       :value="author"
       class="prose prose-nerd mt-6 max-w-none"
