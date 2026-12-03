@@ -23,7 +23,6 @@ export default {
     es: ['calculadora de interes', 'interes compuesto'],
     en: ['compound interest calculator', 'interest calculator'],
   },
-  // REVISAR: aviso educativo fixo (F0.6), rascunho de agente; precisa de revisão humana.
   notice: {
     'pt-br':
       'Conteúdo educativo: nada aqui é recomendação de investimento, de crédito ou de qualquer produto financeiro. Os números são simulações feitas com os dados informados; confira taxas, prazos e impostos nas fontes oficiais (Banco Central do Brasil, Receita Federal e a própria instituição financeira) antes de decidir.',

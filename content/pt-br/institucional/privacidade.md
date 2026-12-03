@@ -1,10 +1,8 @@
 ---
 title: Política de Privacidade
 description: Saiba quais dados o Nerdifica coleta, como usamos cookies próprios e de terceiros (incluindo o Google), seus direitos pela LGPD e como entrar em contato.
-draft_review: true
 ---
 
-<!-- REVISAR: rascunho gerado por agente (F0.5/F0.12). NÃO é parecer jurídico. Identidade, vigência e retenção já preenchidas. Antes de publicar: (1) revisar o texto; (2) confirmar que o texto descreve o que o site realmente faz no momento da publicação (Google Analytics e AdSense só valem depois de ativados; remova ou ajuste os trechos condicionais); (3) conferir o prazo de retenção de logs com o servidor; (4) se possível, revisão por advogado. -->
 
 Vigência: 2 de dezembro de 2026.
 
@@ -64,7 +62,6 @@ O Nerdifica pode usar o Google Analytics 4, serviço do Google, para entender qu
 
 Usamos o **Modo de Consentimento (Consent Mode) v2** do Google. Para visitantes do Espaço Econômico Europeu, do Reino Unido e da Suíça, o armazenamento de dados de medição e de publicidade (`analytics_storage`, `ad_storage`, `ad_user_data` e `ad_personalization`) começa **negado** e só é liberado se você consentir, por meio da mensagem de consentimento do site (que será ativada junto com os anúncios). Enquanto estiver negado, o Google Analytics não grava cookies de medição no seu navegador.
 
-<!-- REVISAR: o padrão para visitantes de fora dessas regiões (inclui o Brasil) é uma decisão do responsável (variável NUXT_PUBLIC_GA_CONSENT_REST). Ajuste esta frase conforme o valor escolhido. -->
 Para os demais visitantes, incluindo os do Brasil, o padrão configurado é o de armazenamento **negado** até que haja uma escolha registrada ou uma mensagem de consentimento ativa.
 
 Você pode impedir a coleta do Google Analytics instalando o [complemento de desativação do Google Analytics](https://tools.google.com/dlpage/gaoptout). Mais informações: [Política de Privacidade do Google](https://policies.google.com/privacy).

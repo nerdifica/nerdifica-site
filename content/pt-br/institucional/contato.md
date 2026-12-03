@@ -1,10 +1,8 @@
 ---
 title: Contato
 description: Fale com o Nerdifica por e-mail para enviar dúvidas, correções, sugestões de ferramentas, pedidos sobre seus dados pessoais ou propostas de parceria.
-draft_review: true
 ---
 
-<!-- REVISAR: rascunho gerado por agente (F0.5). Confirme o prazo de resposta prometido (5 dias úteis) e que a caixa contato@nerdifica.com existe e é monitorada antes de publicar. Não há formulário de propósito, para evitar coletar dados no próprio site. -->
 
 ## Como falar com a gente
 

@@ -1,10 +1,8 @@
 ---
 title: Sobre o Nerdifica
 description: Conheça o Nerdifica, um site de ferramentas online, minijogos e artigos explicativos feito para ser simples, gratuito e útil no dia a dia.
-draft_review: true
 ---
 
-<!-- REVISAR: rascunho gerado por agente (F0.5). Identidade já preenchida; ajuste a história do projeto antes de publicar. Texto institucional real (quem é você, por que o site existe) ajuda na avaliação de qualidade do AdSense (E-E-A-T). -->
 
 ## O que é o Nerdifica
 

@@ -1,7 +1,6 @@
 ---
 title: Guia da calculadora de juros compostos
 description: Como usar a calculadora de juros compostos, a fórmula por trás dela, um exemplo conferido e os limites da simulação.
-draft_review: true # REVISAR: rascunho escrito por agente (F0.6); revisar texto, números e fontes antes de publicar
 sources:
   - title: Banco Central do Brasil — Taxa Selic
     url: https://www.bcb.gov.br/controleinflacao/taxaselic

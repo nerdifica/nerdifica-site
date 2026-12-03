@@ -1,7 +1,6 @@
 ---
 title: Guia do jogo da velha
 description: Regras, como jogar no Nerdifica, quantas partidas existem, estratégias e o algoritmo minimax explicado de forma simples.
-draft_review: true # REVISAR: rascunho escrito por agente (F0.6); revisar texto e números antes de publicar
 faq:
   - question: Dá para jogar contra o computador?
     answer: Ainda não. Esta versão é para duas pessoas revezando o mesmo dispositivo, com X começando. Um modo contra o computador está nos planos.

@@ -1,7 +1,6 @@
 ---
 title: Guia do gerador de dados para testes
 description: O que o gerador de dados faz, como usar na massa de testes, como o dígito verificador do CPF é calculado e quais são os limites e cuidados de uso.
-draft_review: true # REVISAR: rascunho escrito por agente (F0.6); revisar texto, exemplo e enquadramento de uso responsável
 faq:
   - question: Para que serve um gerador de dados em testes de software?
     answer: Para montar massa de testes sem expor dados de pessoas reais. Você preenche formulários, importa planilhas e exercita validações com registros sintéticos, o que também ajuda a respeitar a LGPD em ambientes de desenvolvimento e homologação.

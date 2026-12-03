@@ -1,7 +1,5 @@
 import type { ToolConfig } from '~/types/niche'
 
-// REVISAR: textos de descrição, keywords, aviso e FAQ reescritos por agente (F0.7) para posicionar
-// a ferramenta como massa de testes/QA. Rascunho: precisa de revisão humana antes de ir ao ar.
 export default {
   id: 'gerador-dados',
   nicheId: 'gerador-de-dados',

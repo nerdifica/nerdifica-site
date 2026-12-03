@@ -18,7 +18,6 @@ sources:
     url: https://www.bcb.gov.br/cidadaniafinanceira
   - title: Banco Central do Brasil — Taxa Selic
     url: https://www.bcb.gov.br/controleinflacao/taxaselic
-draft_review: true # REVISAR: autor placeholder e fontes adicionados por agente (F0.8); o corpo do artigo não foi revisado
 ---
 
 ## O que são juros compostos
