@@ -50,46 +50,48 @@ useSchemaOrg([
 </script>
 
 <template>
-  <article v-if="article" class="mx-auto max-w-3xl px-6 py-16">
-    <AppBreadcrumb
-      :items="[
-        { name: t('nav.home'), to: `/${locale}` },
-        { name: niche.name[locale], to: `/${locale}/${niche.slug[locale]}` },
-        { name: t('niche.articles'), to: `/${locale}/${niche.slug[locale]}/blog` },
-        { name: article.title },
-      ]"
-    />
-    <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">{{ article.title }}</h1>
-    <BlogArticleByline
-      :author-name="authorName"
-      :author-path="authorPath"
-      :published-at="article.publishedAt"
-      :updated-at="article.updatedAt"
-    />
-    <p
-      v-if="niche.notice"
-      role="note"
-      data-notice="niche-notice"
-      class="notice mt-4"
-    >
-      {{ niche.notice[locale] }}
-    </p>
-    <ContentRenderer
-      :value="article"
-      class="prose prose-nerd mt-8 max-w-none"
-    />
+  <main v-if="article" class="mx-auto max-w-3xl px-6 py-16">
+    <article>
+      <AppBreadcrumb
+        :items="[
+          { name: t('nav.home'), to: `/${locale}` },
+          { name: niche.name[locale], to: `/${locale}/${niche.slug[locale]}` },
+          { name: t('niche.articles'), to: `/${locale}/${niche.slug[locale]}/blog` },
+          { name: article.title },
+        ]"
+      />
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">{{ article.title }}</h1>
+      <BlogArticleByline
+        :author-name="authorName"
+        :author-path="authorPath"
+        :published-at="article.publishedAt"
+        :updated-at="article.updatedAt"
+      />
+      <p
+        v-if="niche.notice"
+        role="note"
+        data-notice="niche-notice"
+        class="notice mt-4"
+      >
+        {{ niche.notice[locale] }}
+      </p>
+      <ContentRenderer
+        :value="article"
+        class="prose prose-nerd mt-8 max-w-none"
+      />
 
-    <SourcesList :sources="article.sources ?? []" />
+      <SourcesList :sources="article.sources ?? []" />
 
-    <ToolFaq class="mt-12" :faq="article.faq ?? []" />
+      <ToolFaq class="mt-12" :faq="article.faq ?? []" />
 
-    <BlogAuthorBio
-      :name="authorName"
-      :bio="author?.description ?? ''"
-      :role="author?.role"
-      :path="authorPath"
-    />
+      <BlogAuthorBio
+        :name="authorName"
+        :bio="author?.description ?? ''"
+        :role="author?.role"
+        :path="authorPath"
+      />
 
-    <AdSlot ad-slot="blog-bottom" class="mt-12" />
-  </article>
+      <AdSlot ad-slot="blog-bottom" class="mt-12" />
+    </article>
+  </main>
 </template>
