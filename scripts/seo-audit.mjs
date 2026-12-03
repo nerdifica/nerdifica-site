@@ -30,9 +30,14 @@ async function main() {
     return status === 200
   })
 
-  await check('Sitemap index lista as 3 locales', true, async () => {
+  // es/en are switched off (nuxt.config.ts `enabledLocales`): only pt-BR is listed, never es/en.
+  await check('Sitemap index lista só as locales ativas (pt-BR)', true, async () => {
     const { status, body } = await fetchText('/sitemap_index.xml')
-    return status === 200 && (body.match(/<sitemap>/g) || []).length === 3
+    return (
+      status === 200 &&
+      (body.match(/<sitemap>/g) || []).length >= 1 &&
+      !/es-ES|en-US/.test(body)
+    )
   })
 
   await check('Sitemap cobre páginas reais (não só a homepage)', true, async () => {
@@ -47,9 +52,11 @@ async function main() {
 
   // Bônus por enquanto: NUXT_PUBLIC_ADSENSE_ID ainda não tem um publisher ID real
   // (conta AdSense não aprovada ainda). Promover pra essencial quando tiver.
-  await check('ads.txt válido', false, async () => {
+  // Sem ID o /ads.txt deve responder 404; com ID, a linha google.com correta.
+  await check('ads.txt válido (404 sem publisher ID)', false, async () => {
     const { status, body } = await fetchText('/ads.txt')
-    return status === 200 && /^google\.com,\s*pub-/.test(body.trim())
+    if (!HAS_ADSENSE) return status === 404
+    return status === 200 && /^google[.]com, pub-[0-9]+, DIRECT, f08c47fec0942fa0$/.test(body.trim())
   })
 
   if (!nicheEntry) {
@@ -69,16 +76,16 @@ async function main() {
         /<link rel="alternate" href="([^"]+)" hreflang="(pt-BR|es-ES|en-US)">/g
       ),
     ]
-    if (matches.length < 3) return false
+    if (matches.length < 1) return false
     const pagePathByHreflang = Object.fromEntries(
       matches.map((m) => [m[2], new URL(m[1]).pathname])
     )
     const expectedPathByHreflang = Object.fromEntries(
       (nicheEntry.alternatives || []).map((a) => [a.hreflang, a.href])
     )
-    return ['pt-BR', 'es-ES', 'en-US'].every(
-      (hreflang) => pagePathByHreflang[hreflang] === expectedPathByHreflang[hreflang]
-    )
+    // Only the live locales (pt-BR) must match the sitemap; es/en must not appear at all.
+    if (matches.some((m) => m[2] !== 'pt-BR')) return false
+    return pagePathByHreflang['pt-BR'] === expectedPathByHreflang['pt-BR']
   })
 
   // Bônus pelo mesmo motivo do ads.txt acima.
@@ -92,7 +99,9 @@ async function main() {
     return status === 404 && !body.trim().startsWith('{')
   })
 
-  await check('AdSlot presente na página de nicho', false, () => nicheHtml.includes('data-slot='))
+  await check('Nenhum placeholder "Ad slot" visível na página de nicho', false, () =>
+    !/Ad slot/i.test(nicheHtml)
+  )
 
   await check('og:image presente', false, () => /<meta property="og:image"/.test(nicheHtml))
 

@@ -7,7 +7,11 @@
   },
   "niche": {
     "tools": "Tools",
-    "articles": "Articles"
+    "articles": "Articles",
+    "allArticles": "See all articles",
+    "noArticles": "There are no articles in this niche yet.",
+    "blogTitle": "{niche} articles",
+    "blogDescription": "Articles and guides in the {niche} niche: step-by-step explanations and practical examples."
   },
   "home": {
     "subheadline": "Articles, mini-games, tools and much more",
@@ -15,15 +19,36 @@
     "latestArticles": "Latest articles"
   },
   "footer": {
-    "explore": "Explore"
+    "explore": "Explore",
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "institutional": "About the site"
   },
   "tool": {
     "howToUse": "How to use",
-    "faq": "Frequently asked questions"
+    "faq": "Frequently asked questions",
+    "guide": "Guide"
   },
   "error": {
     "title": "Page not found",
     "description": "The page you're looking for doesn't exist or was moved.",
     "backHome": "Back to home"
+  },
+  "article": {
+    "by": "By",
+    "publishedAt": "Published on",
+    "updatedAt": "Updated on",
+    "sources": "Sources",
+    "aboutAuthor": "About the author",
+    "viewProfile": "View profile and articles",
+    "authorArticles": "Articles by {name}"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb"
+  },
+  "institutional": {
+    "updatedAt": "Updated on"
   }
 }

@@ -14,14 +14,32 @@ export default {
     en: 'Data Generator',
   },
   description: {
-    'pt-br': 'Escolha os campos (CPF, telefone, nome) e gere quantos registros fictícios precisar.',
-    es: 'Elige los campos (CPF, teléfono, nombre) y genera los registros ficticios que necesites.',
-    en: 'Pick the fields (CPF, phone, name) and generate as many fake records as you need.',
+    'pt-br':
+      'Gere registros fictícios (CPF, telefone, nome) para testes de software, QA e ambientes de homologação.',
+    es: 'Genera registros ficticios (CPF, teléfono, nombre) para pruebas de software, QA y entornos de homologación.',
+    en: 'Generate fictitious records (CPF, phone, name) for software testing, QA and staging environments.',
   },
   keywords: {
-    'pt-br': ['gerador de cpf', 'gerador de telefone', 'gerador de nome', 'cpf válido', 'gerador de dados falsos'],
-    es: ['generador de cpf', 'generador de telefono', 'generador de nombre', 'cpf valido'],
-    en: ['cpf generator', 'fake phone number generator', 'fake name generator', 'test data generator'],
+    'pt-br': [
+      'gerador de cpf para testes',
+      'dados fictícios para QA',
+      'massa de testes',
+      'gerador de telefone para testes',
+      'gerador de nomes para testes',
+    ],
+    es: [
+      'generador de cpf para pruebas',
+      'datos ficticios para QA',
+      'datos de prueba',
+      'generador de telefono para pruebas',
+    ],
+    en: ['cpf generator for testing', 'test data generator', 'QA test data', 'mock phone number generator'],
+  },
+  notice: {
+    'pt-br':
+      'Dados fictícios, gerados aleatoriamente, para uso em testes de software (QA, desenvolvimento e homologação). Não use em cadastros, documentos ou serviços reais nem para se passar por outra pessoa: isso pode configurar crime (Código Penal, arts. 171 e 307).',
+    es: 'Datos ficticios, generados aleatoriamente, para pruebas de software (QA, desarrollo y homologación). No los uses en registros, documentos o servicios reales ni para hacerte pasar por otra persona: puede constituir delito (Código Penal brasileño, arts. 171 y 307).',
+    en: 'Fictitious, randomly generated data for software testing (QA, development and staging). Do not use it in real sign-ups, documents or services, or to impersonate someone: this may be a crime (Brazilian Penal Code, arts. 171 and 307).',
   },
   faq: [
     {
@@ -32,9 +50,9 @@ export default {
       },
       answer: {
         'pt-br':
-          'Não. Os números seguem o algoritmo oficial de validação de CPF, mas são gerados aleatoriamente e servem apenas para testes de sistemas.',
-        es: 'No. Los números siguen el algoritmo oficial de validación de CPF, pero se generan aleatoriamente y sirven solo para pruebas de sistemas.',
-        en: 'No. The numbers follow the official CPF validation algorithm, but are generated randomly and are meant only for system testing.',
+          'Não. Os números são gerados aleatoriamente e seguem o cálculo dos dígitos verificadores do CPF, para que você possa testar a validação do seu próprio sistema. Por serem aleatórios, um número pode coincidir com o de uma pessoa real; por isso servem apenas como massa de testes de software e não devem ser usados em cadastros ou documentos reais.',
+        es: 'No. Los números se generan aleatoriamente y siguen el cálculo de los dígitos verificadores del CPF, para que puedas probar la validación de tu propio sistema. Al ser aleatorios, un número puede coincidir con el de una persona real; por eso sirven solo como datos de prueba de software y no deben usarse en registros o documentos reales.',
+        en: 'No. The numbers are randomly generated and follow the CPF check-digit calculation so you can test your own system\'s validation. Because they are random, a number may coincide with a real person\'s; they are meant only as software test data and must not be used in real sign-ups or documents.',
       },
     },
     {

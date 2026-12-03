@@ -8,6 +8,8 @@ export interface NicheConfig {
   slug: LocalizedText
   name: LocalizedText
   description: LocalizedText
+  /** Fixed educational notice shown on the niche's articles (e.g. finance: not investment advice). */
+  notice?: LocalizedText
 }
 
 export interface ToolFaqEntry {
@@ -23,5 +25,7 @@ export interface ToolConfig {
   description: LocalizedText
   keywords: Record<Locale, string[]>
   faq: ToolFaqEntry[]
+  /** Always-visible notice rendered above the tool (SSR, no click needed). */
+  notice?: LocalizedText
   component: () => Promise<unknown>
 }

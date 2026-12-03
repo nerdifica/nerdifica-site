@@ -37,6 +37,24 @@ async function buildNichesSitemapData() {
   return { niches, tools }
 }
 
+// Locales that are live. Spanish and English translations stay in the code base (i18n/locales,
+// per-niche/tool configs) but are switched off: they are not routed, not in the sitemap, have no
+// hreflang, and /es and /en answer 301 to the pt-br equivalent (see
+// server/middleware/disabled-locale-redirect.ts). Build-time switch, e.g.
+// NUXT_ENABLED_LOCALES=pt-br,es to bring Spanish back once it has reviewed content.
+const ALL_LOCALES = [
+  { code: 'pt-br', language: 'pt-BR', name: 'Português', file: 'pt-br.json' },
+  { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
+  { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+]
+const requestedLocales = (process.env.NUXT_ENABLED_LOCALES || 'pt-br')
+  .split(',')
+  .map((code) => code.trim())
+  .filter(Boolean)
+const enabledLocales = ALL_LOCALES.filter(
+  (locale) => locale.code === 'pt-br' || requestedLocales.includes(locale.code)
+)
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -47,7 +65,7 @@ export default defineNuxtConfig({
       const { niches, tools } = await buildNichesSitemapData()
       nitroConfig.virtual ||= {}
       nitroConfig.virtual['#niches-sitemap-data'] = () =>
-        `export const niches = ${JSON.stringify(niches)}\nexport const tools = ${JSON.stringify(tools)}\n`
+        `export const niches = ${JSON.stringify(niches)}\nexport const tools = ${JSON.stringify(tools)}\nexport const enabledLocales = ${JSON.stringify(enabledLocales.map((l) => l.code))}\n`
     },
   },
 
@@ -93,11 +111,7 @@ export default defineNuxtConfig({
   i18n: {
     baseUrl: 'https://nerdifica.com',
     experimental: { strictSeo: true },
-    locales: [
-      { code: 'pt-br', language: 'pt-BR', name: 'Português', file: 'pt-br.json' },
-      { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
-    ],
+    locales: enabledLocales,
     defaultLocale: 'pt-br',
     strategy: 'prefix',
   },
@@ -105,7 +119,23 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000',
-      adsensePublisherId: process.env.NUXT_PUBLIC_ADSENSE_ID || '',
+      // GA4 measurement ID (G-XXXXXXXXXX). Empty = no Google Analytics script and no cookies.
+      gaId: process.env.NUXT_PUBLIC_GA_ID || '',
+      // Consent Mode default outside the EEA/UK/CH ('denied' or 'granted'); EEA/UK/CH is always
+      // denied. 'denied' is the conservative choice until a CMP/lawyer decides for Brazil (LGPD).
+      gaConsentRest: process.env.NUXT_PUBLIC_GA_CONSENT_REST || 'denied',
+      // AdSense publisher ID (ca-pub-XXXXXXXXXXXXXXXX). Overridable at runtime by
+      // NUXT_PUBLIC_ADSENSE_ID (same name as at build time). Empty = no AdSense script, ads.txt 404.
+      adsenseId: process.env.NUXT_PUBLIC_ADSENSE_ID || '',
+      // Numeric AdSense ad-unit IDs per named slot (see AdSlot.vue); empty = slot renders nothing.
+      // Keys are camelCase so the runtime env names are valid shell names:
+      // NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM / _NICHE_BOTTOM / _TOOL_BOTTOM / _BLOG_BOTTOM.
+      adsenseSlots: {
+        homeBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM || '',
+        nicheBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM || '',
+        toolBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM || '',
+        blogBottom: process.env.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM || '',
+      },
     },
   },
 })

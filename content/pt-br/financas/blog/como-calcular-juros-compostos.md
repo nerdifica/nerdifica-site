@@ -12,6 +12,12 @@ faq:
   - question: Qual a fórmula dos juros compostos?
     answer: "M = C x (1 + i)^t, onde C é o capital, i é a taxa de juros e t é o tempo."
 publishedAt: '2026-07-13'
+author: nerdifica
+sources:
+  - title: Banco Central do Brasil — Cidadania financeira
+    url: https://www.bcb.gov.br/cidadaniafinanceira
+  - title: Banco Central do Brasil — Taxa Selic
+    url: https://www.bcb.gov.br/controleinflacao/taxaselic
 ---
 
 ## O que são juros compostos
