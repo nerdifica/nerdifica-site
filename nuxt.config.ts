@@ -104,6 +104,12 @@ export default defineNuxtConfig({
     },
   },
 
+  icon: {
+    // Emit the icon CSS inside Tailwind's base layer so size utilities (h-6 w-6, ...) win over
+    // the default 1em box.
+    cssLayer: 'base',
+  },
+
   site: {
     url: 'https://nerdifica.com',
     name: 'Nerdifica',

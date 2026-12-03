@@ -271,6 +271,15 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Nuxt Content wraps headings in self-anchors: keep them heading-coloured. */
+.prose-nerd :where(h1, h2, h3, h4) :where(a) {
+  color: inherit;
+  font-weight: inherit;
+}
+.prose-nerd :where(h1, h2, h3, h4) :where(a):hover {
+  color: var(--color-primary-400);
+  text-decoration: none;
+}
 .prose-nerd :where(code):not(:where(pre *)) {
   border-radius: 0.375rem;
   background-color: var(--color-elevated);
@@ -283,4 +292,9 @@
 }
 .prose-nerd :where(pre) {
   border: 1px solid var(--color-border);
+}
+
+/* Home hero hexagon: orange outline glow */
+.hero-hex {
+  filter: drop-shadow(0 0 12px rgb(248 122 2 / 0.55)) drop-shadow(0 0 40px rgb(248 122 2 / 0.25));
 }
