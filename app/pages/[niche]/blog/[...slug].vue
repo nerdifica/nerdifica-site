@@ -59,7 +59,7 @@ useSchemaOrg([
         { name: article.title },
       ]"
     />
-    <h1 class="font-display text-3xl font-bold text-ink-950 md:text-4xl">{{ article.title }}</h1>
+    <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">{{ article.title }}</h1>
     <BlogArticleByline
       :author-name="authorName"
       :author-path="authorPath"
@@ -70,13 +70,13 @@ useSchemaOrg([
       v-if="niche.notice"
       role="note"
       data-notice="niche-notice"
-      class="mt-4 rounded-control border border-border bg-surface px-4 py-3 text-sm text-ink-700"
+      class="notice mt-4"
     >
       {{ niche.notice[locale] }}
     </p>
     <ContentRenderer
       :value="article"
-      class="prose prose-neutral mt-8 max-w-none prose-headings:font-display prose-a:text-primary-700 prose-a:no-underline hover:prose-a:underline dark:prose-invert dark:prose-a:text-primary-300"
+      class="prose prose-nerd mt-8 max-w-none"
     />
 
     <SourcesList :sources="article.sources ?? []" />

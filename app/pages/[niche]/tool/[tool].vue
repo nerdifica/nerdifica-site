@@ -50,7 +50,7 @@ useSeoMeta({
         { name: tool.name[locale] },
       ]"
     />
-    <h1 class="font-display text-3xl font-bold text-ink-950 md:text-4xl">
+    <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">
       {{ tool.name[locale] }}
     </h1>
     <p class="mt-3 text-ink-700">{{ tool.description[locale] }}</p>
@@ -58,12 +58,12 @@ useSeoMeta({
       v-if="tool.notice"
       role="note"
       data-notice="tool-notice"
-      class="mt-4 rounded-control border border-border bg-surface px-4 py-3 text-sm text-ink-700"
+      class="notice mt-4"
     >
       {{ tool.notice[locale] }}
     </p>
 
-    <div class="mt-8 rounded-card border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+    <div class="card mt-8 p-6">
       <ClientOnly>
         <component :is="ToolComponent" />
       </ClientOnly>
@@ -72,7 +72,7 @@ useSeoMeta({
     <article v-if="guide" data-tool-guide class="mt-12">
       <ContentRenderer
         :value="guide"
-        class="prose prose-neutral max-w-none prose-headings:font-display prose-a:text-primary-700 prose-a:no-underline hover:prose-a:underline dark:prose-invert dark:prose-a:text-primary-300"
+        class="prose prose-nerd max-w-none"
       />
     </article>
 
