@@ -38,14 +38,14 @@ useSeoMeta({
         { name: t('niche.articles') },
       ]"
     />
-    <h1 class="font-display text-3xl font-bold text-ink-950 md:text-4xl">
+    <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">
       {{ t('niche.blogTitle', { niche: niche.name[locale] }) }}
     </h1>
     <p class="mt-3 max-w-2xl text-ink-700">
       {{ t('niche.blogDescription', { niche: niche.name[locale] }) }}
     </p>
 
-    <div v-if="articles?.length" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-if="articles?.length" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <BlogArticleCard v-for="article in articles" :key="article.path" :article="article" />
     </div>
     <p v-else class="mt-8 text-ink-700">{{ t('niche.noArticles') }}</p>

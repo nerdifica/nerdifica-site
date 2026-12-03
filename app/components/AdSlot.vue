@@ -17,7 +17,11 @@ const hasAdsense = computed(() => Boolean(config.public.adsenseId) && Boolean(sl
 </script>
 
 <template>
-  <div v-if="hasAdsense" :data-slot="adSlot">
+  <div
+    v-if="hasAdsense"
+    :data-slot="adSlot"
+    class="overflow-hidden rounded-card border border-border bg-surface p-3"
+  >
     <ins
       class="adsbygoogle block"
       :data-ad-client="config.public.adsenseId"

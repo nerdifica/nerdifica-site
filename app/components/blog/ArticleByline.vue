@@ -17,7 +17,7 @@ const { formatDate } = useContentCollections()
         data-article-author
         :to="authorPath"
         rel="author"
-        class="font-medium text-primary-700 hover:underline dark:text-primary-300"
+        class="link font-medium"
       >{{ authorName }}</NuxtLink>
     </span>
     <span>

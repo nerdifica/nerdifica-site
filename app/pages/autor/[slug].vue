@@ -39,18 +39,18 @@ useSchemaOrg([
     <AppBreadcrumb
       :items="[{ name: t('nav.home'), to: `/${locale}` }, { name: author.name }]"
     />
-    <h1 class="font-display text-3xl font-bold text-ink-950 md:text-4xl">{{ author.name }}</h1>
-    <p v-if="author.role" class="mt-2 text-ink-700">{{ author.role }}</p>
+    <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-950 md:text-4xl">{{ author.name }}</h1>
+    <p v-if="author.role" class="mt-3"><span class="pill">{{ author.role }}</span></p>
     <ContentRenderer
       :value="author"
-      class="prose prose-neutral mt-6 max-w-none dark:prose-invert"
+      class="prose prose-nerd mt-6 max-w-none"
     />
 
     <section v-if="articles?.length" class="mt-12">
-      <h2 class="font-display text-xl font-semibold text-ink-950">
+      <SectionTitle>
         {{ t('article.authorArticles', { name: author.name }) }}
-      </h2>
-      <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      </SectionTitle>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2">
         <BlogArticleCard v-for="article in articles" :key="article.path" :article="article" />
       </div>
     </section>

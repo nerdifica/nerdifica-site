@@ -3,7 +3,7 @@
     "home": "Inicio",
     "blog": "Blog",
     "menuLabel": "Menú",
-    "themeToggle": "Cambiar tema"
+    "mainLabel": "Navegación principal"
   },
   "niche": {
     "tools": "Herramientas",
@@ -16,7 +16,9 @@
   "home": {
     "subheadline": "Artículos, minijuegos, herramientas y mucho más",
     "popularTools": "Herramientas populares",
-    "latestArticles": "Últimos artículos"
+    "latestArticles": "Últimos artículos",
+    "exploreTools": "Explorar herramientas",
+    "readArticles": "Leer artículos"
   },
   "footer": {
     "explore": "Explorar",

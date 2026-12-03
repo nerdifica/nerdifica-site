@@ -69,7 +69,7 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxtjs/i18n', '@nuxt/content', '@nuxtjs/seo', '@nuxt/icon', '@nuxtjs/color-mode'],
+  modules: ['@nuxtjs/i18n', '@nuxt/content', '@nuxtjs/seo', '@nuxt/icon'],
 
   css: ['~/assets/css/main.css'],
   vite: {
@@ -78,6 +78,11 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // Dark-only site: no color-mode module, no light theme, no theme flash.
+      meta: [
+        { name: 'theme-color', content: '#0e0e11' },
+        { name: 'color-scheme', content: 'dark' },
+      ],
       link: [
         {
           rel: 'preconnect',
@@ -90,13 +95,19 @@ export default defineNuxtConfig({
         },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap',
         },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
       ],
     },
+  },
+
+  icon: {
+    // Emit the icon CSS inside Tailwind's base layer so size utilities (h-6 w-6, ...) win over
+    // the default 1em box.
+    cssLayer: 'base',
   },
 
   site: {
