@@ -46,7 +46,7 @@ useSchemaOrg([
   }),
   defineOrganization({
     name: appConfig.site.name,
-    logo: '/brand/logo-full.png',
+    logo: 'https://nerdifica.com/brand/nerdifica-cat-384.png',
   }),
 ])
 </script>

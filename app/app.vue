@@ -34,7 +34,9 @@ if (isValidGaId(gaId)) {
 }
 
 useSeoMeta({
-  ogImage: 'https://nerdifica.com/brand/logo-full.png',
+  ogImage: 'https://nerdifica.com/brand/og-default.png',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
 })
 </script>
 
