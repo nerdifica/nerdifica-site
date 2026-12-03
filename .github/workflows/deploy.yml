@@ -1,15 +1,21 @@
 name: Deploy site
 
+# pull_request -> quality gate only (test, seo-quality, lighthouse). Nothing is pushed or deployed.
+# push to master -> same gate, then build-and-push -> deploy -> smoke-production.
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
 
+# Deploys queue one after another (never cancelled); PR runs cancel older runs of the same PR.
 concurrency:
-  group: deploy-site
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'push' && 'deploy-site' || format('ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE: ghcr.io/nerdifica/nerdifica-site
+  PRODUCTION_URL: https://nerdifica.com
 
 jobs:
   test:
@@ -22,10 +28,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
 
   seo-quality:
     needs: test
     runs-on: ubuntu-latest
+    # Build-time values (npm run build) and the values the server and checks run with.
+    env:
+      NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
+      NUXT_PUBLIC_ADSENSE_ID: ${{ vars.NUXT_PUBLIC_ADSENSE_ID }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM }}
+      NUXT_PUBLIC_GA_ID: ${{ vars.NUXT_PUBLIC_GA_ID }}
+      NUXT_PUBLIC_GA_CONSENT_REST: ${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
+      NUXT_ENABLED_LOCALES: ${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
+      BASE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,40 +53,67 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
-          NUXT_PUBLIC_ADSENSE_ID: ${{ vars.NUXT_PUBLIC_ADSENSE_ID }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM }}
-          NUXT_PUBLIC_GA_ID: ${{ vars.NUXT_PUBLIC_GA_ID }}
-          NUXT_PUBLIC_GA_CONSENT_REST: ${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
-          NUXT_ENABLED_LOCALES: ${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
-      - name: Run SEO quality audit
-        env:
-          NUXT_PUBLIC_ADSENSE_ID: ${{ vars.NUXT_PUBLIC_ADSENSE_ID }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM }}
-          NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM }}
-          NUXT_PUBLIC_GA_ID: ${{ vars.NUXT_PUBLIC_GA_ID }}
-          NUXT_PUBLIC_GA_CONSENT_REST: ${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
-          NUXT_ENABLED_LOCALES: ${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
+      - name: Start production server
+        id: server
         run: |
-          node .output/server/index.mjs &
-          SERVER_PID=$!
+          nohup node .output/server/index.mjs > server.log 2>&1 &
           for i in $(seq 1 30); do
-            curl -sf http://localhost:3000/pt-br > /dev/null && break
+            curl -sf "$BASE_URL/pt-br" > /dev/null && exit 0
             sleep 1
           done
-          node scripts/seo-audit.mjs
-          AUDIT_EXIT=$?
-          kill $SERVER_PID
-          exit $AUDIT_EXIT
+          echo "Server did not come up"; cat server.log; exit 1
+      # Each check runs even if an earlier one failed, so one run shows every problem.
+      - name: SEO quality audit
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node scripts/seo-audit.mjs
+        env:
+          SEO_AUDIT_BASE_URL: ${{ env.BASE_URL }}
+      - name: AdSense phase 0 check
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node scripts/adsense-phase0-check.mjs "$BASE_URL"
+      - name: Smoke test (local build)
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node scripts/smoke.mjs "$BASE_URL"
+      - name: Server log
+        if: ${{ always() && steps.server.outcome != 'skipped' }}
+        run: cat server.log || true
+
+  # Non-blocking: scores are reported (warn-only assertions) and uploaded as an artifact.
+  lighthouse:
+    needs: test
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
+      NUXT_PUBLIC_ADSENSE_ID: ${{ vars.NUXT_PUBLIC_ADSENSE_ID }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM }}
+      NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM: ${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM }}
+      NUXT_PUBLIC_GA_ID: ${{ vars.NUXT_PUBLIC_GA_ID }}
+      NUXT_PUBLIC_GA_CONSENT_REST: ${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
+      NUXT_ENABLED_LOCALES: ${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse CI (lighthouserc.json)
+        run: npx --yes @lhci/cli@0.15.x autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 14
 
   build-and-push:
     needs: seo-quality
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -102,8 +148,18 @@ jobs:
 
   deploy:
     needs: build-and-push
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      previous_build_id: ${{ steps.before.outputs.build_id }}
     steps:
+      # Nuxt build id served before the deploy; smoke-production waits until it changes.
+      - name: Record current production build id
+        id: before
+        run: |
+          ID=$(curl -sf --max-time 10 "$PRODUCTION_URL/_nuxt/builds/latest.json" | jq -r '.id // empty' || true)
+          echo "Current build id: ${ID:-<none>}"
+          echo "build_id=$ID" >> "$GITHUB_OUTPUT"
       - uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -115,3 +171,31 @@ jobs:
             sudo -n docker compose pull site
             sudo -n docker compose up -d --no-deps site
             sudo -n docker image prune -f
+
+  # Post-deploy check against production. Red on failure; there is no automatic rollback.
+  smoke-production:
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Wait for the new build to be live
+        env:
+          PREVIOUS_BUILD_ID: ${{ needs.deploy.outputs.previous_build_id }}
+        run: |
+          for i in $(seq 1 36); do
+            ID=$(curl -sf --max-time 10 "$PRODUCTION_URL/_nuxt/builds/latest.json" | jq -r '.id // empty' || true)
+            STATUS=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$PRODUCTION_URL/pt-br" || true)
+            echo "[$i] build id: ${ID:-<none>} (before: ${PREVIOUS_BUILD_ID:-<none>}), /pt-br: $STATUS"
+            if [ "$STATUS" = "200" ] && [ -n "$ID" ] && [ "$ID" != "$PREVIOUS_BUILD_ID" ]; then
+              echo "New build is live."; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Production did not serve a new build within 3 minutes"
+          exit 1
+      - name: Smoke test (production)
+        run: node scripts/smoke.mjs "$PRODUCTION_URL"
