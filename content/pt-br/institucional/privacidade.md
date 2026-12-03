@@ -4,11 +4,11 @@ description: Saiba quais dados o Nerdifica coleta, como usamos cookies próprios
 draft_review: true
 ---
 
-<!-- REVISAR: rascunho gerado por agente (F0.5/F0.12). NÃO é parecer jurídico. Antes de publicar: (1) preencher [SEU NOME], [CIDADE/UF] e [DATA DE VIGÊNCIA]; (2) confirmar que o texto descreve o que o site realmente faz no momento da publicação (Google Analytics e AdSense só valem depois de ativados; remova ou ajuste os trechos condicionais); (3) conferir o prazo de retenção de logs com o servidor; (4) se possível, revisão por advogado. -->
+<!-- REVISAR: rascunho gerado por agente (F0.5/F0.12). NÃO é parecer jurídico. Identidade, vigência e retenção já preenchidas. Antes de publicar: (1) revisar o texto; (2) confirmar que o texto descreve o que o site realmente faz no momento da publicação (Google Analytics e AdSense só valem depois de ativados; remova ou ajuste os trechos condicionais); (3) conferir o prazo de retenção de logs com o servidor; (4) se possível, revisão por advogado. -->
 
-Vigência: [DATA DE VIGÊNCIA].
+Vigência: 2 de dezembro de 2026.
 
-Esta política explica quais dados o Nerdifica (nerdifica.com) trata, para quê, com quem são compartilhados e quais são os seus direitos. O responsável pelo tratamento (controlador) é [SEU NOME], [CIDADE/UF], contato: [contato@nerdifica.com](mailto:contato@nerdifica.com).
+Esta política explica quais dados o Nerdifica (nerdifica.com) trata, para quê, com quem são compartilhados e quais são os seus direitos. O responsável pelo tratamento (controlador) é Marcus Stinghel, Vitória (ES), contato: [contato@nerdifica.com](mailto:contato@nerdifica.com).
 
 ## 1. Resumo
 
@@ -89,7 +89,7 @@ Compartilhamos dados apenas com prestadores necessários ao funcionamento do sit
 
 ## 9. Por quanto tempo guardamos os dados
 
-- **Logs de acesso do servidor:** guardados pelo tempo necessário para segurança e diagnóstico, [PRAZO DE RETENÇÃO DOS LOGS], e depois descartados.
+- **Logs de acesso do servidor:** guardados pelo tempo necessário para segurança e diagnóstico, por até 6 (seis) meses, e depois descartados.
 - **E-mails:** guardados enquanto forem necessários para atender o pedido e por prazo razoável depois.
 - **Dados do Google Analytics:** seguem o período de retenção configurado na propriedade do Google Analytics (por padrão, 2 meses, configurável até 14 meses).
 - **Cookies:** têm prazos definidos por cada terceiro; veja as políticas deles.
@@ -113,7 +113,7 @@ Visitantes da União Europeia, do Espaço Econômico Europeu, do Reino Unido e d
 
 ## 11. Encarregado (DPO) e contato
 
-Encarregado pelo tratamento de dados pessoais: [SEU NOME], [contato@nerdifica.com](mailto:contato@nerdifica.com).
+Encarregado pelo tratamento de dados pessoais: Marcus Stinghel, [contato@nerdifica.com](mailto:contato@nerdifica.com).
 
 ## 12. Crianças
 

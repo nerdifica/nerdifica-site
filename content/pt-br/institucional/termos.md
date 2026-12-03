@@ -4,11 +4,11 @@ description: Regras de uso do Nerdifica, incluindo o uso permitido do gerador de
 draft_review: true
 ---
 
-<!-- REVISAR: rascunho gerado por agente (F0.5). NÃO é parecer jurídico. Preencha [SEU NOME], [CIDADE/UF] e [DATA DE VIGÊNCIA]; defina a cidade do foro; revisão por advogado recomendada. -->
+<!-- REVISAR: rascunho gerado por agente (F0.5). NÃO é parecer jurídico. Identidade, vigência e foro já preenchidos; revisão por advogado recomendada. -->
 
-Vigência: [DATA DE VIGÊNCIA].
+Vigência: 2 de dezembro de 2026.
 
-Ao acessar ou usar o Nerdifica (nerdifica.com), você concorda com estes Termos. Se não concordar, não use o site. O site é mantido por [SEU NOME], de [CIDADE/UF].
+Ao acessar ou usar o Nerdifica (nerdifica.com), você concorda com estes Termos. Se não concordar, não use o site. O site é mantido por Marcus Stinghel, de Vitória (ES).
 
 ## 1. O que o site oferece
 
@@ -62,7 +62,7 @@ Podemos alterar estes Termos. A versão vigente é a publicada nesta página, co
 
 ## 8. Lei aplicável e foro
 
-Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca de [CIDADE/UF] para resolver conflitos, ressalvado o foro do consumidor quando a lei o determinar.
+Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca de Vitória (ES) para resolver conflitos, ressalvado o foro do consumidor quando a lei o determinar.
 
 ## 9. Contato
 

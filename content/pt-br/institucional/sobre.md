@@ -4,7 +4,7 @@ description: Conheça o Nerdifica, um site de ferramentas online, minijogos e ar
 draft_review: true
 ---
 
-<!-- REVISAR: rascunho gerado por agente (F0.5). Preencha [SEU NOME], [CIDADE/UF] e ajuste a história do projeto antes de publicar. Texto institucional real (quem é você, por que o site existe) ajuda na avaliação de qualidade do AdSense (E-E-A-T). -->
+<!-- REVISAR: rascunho gerado por agente (F0.5). Identidade já preenchida; ajuste a história do projeto antes de publicar. Texto institucional real (quem é você, por que o site existe) ajuda na avaliação de qualidade do AdSense (E-E-A-T). -->
 
 ## O que é o Nerdifica
 
@@ -20,7 +20,7 @@ Cada ferramenta tem um guia com explicações, exemplos e perguntas frequentes. 
 
 ## Quem faz
 
-O Nerdifica é mantido por [SEU NOME], de [CIDADE/UF]. Veja a [página da pessoa autora](/pt-br/autor/nerdifica) para saber mais sobre quem escreve os textos e mantém as ferramentas.
+O Nerdifica é mantido por Marcus Stinghel, de Vitória (ES). Veja a [página da pessoa autora](/pt-br/autor/nerdifica) para saber mais sobre quem escreve os textos e mantém as ferramentas.
 
 ## Como o site se sustenta
 

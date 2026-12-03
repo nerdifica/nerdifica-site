@@ -28,4 +28,4 @@ Tentamos responder em até 5 dias úteis. Pedidos sobre dados pessoais seguem os
 
 ## Responsável
 
-[SEU NOME], [CIDADE/UF].
+Marcus Stinghel, Vitória (ES).
