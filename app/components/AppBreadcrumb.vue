@@ -28,12 +28,17 @@ useSchemaOrg([
         <NuxtLink
           v-if="item.to"
           :to="item.to"
-          class="hover:text-primary-600 dark:hover:text-primary-400"
+          class="transition-colors hover:text-primary-400"
         >
           {{ item.name }}
         </NuxtLink>
-        <span v-else aria-current="page" class="text-ink-950">{{ item.name }}</span>
-        <span v-if="index < items.length - 1" aria-hidden="true">/</span>
+        <span v-else aria-current="page" class="font-medium text-ink-950">{{ item.name }}</span>
+        <Icon
+          v-if="index < items.length - 1"
+          name="i-heroicons-chevron-right"
+          class="h-3.5 w-3.5 text-ink-700"
+          aria-hidden="true"
+        />
       </li>
     </ol>
   </nav>

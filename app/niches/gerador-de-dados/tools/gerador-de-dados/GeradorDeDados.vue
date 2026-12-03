@@ -39,7 +39,7 @@ generate()
             type="checkbox"
             :value="field.id"
             :disabled="selectedFields.length === 1 && selectedFields.includes(field.id)"
-            class="rounded border-border text-primary-600 focus:ring-primary-100"
+            class="h-4 w-4 rounded accent-primary-500"
           />
           {{ field.label }}
         </label>
@@ -52,13 +52,13 @@ generate()
           type="number"
           min="1"
           max="10"
-          class="mt-1 block w-28 rounded-control border border-border px-3 py-2 text-ink-950 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-100"
+          class="input mt-1 block w-28"
         />
       </label>
 
       <button
         type="button"
-        class="rounded-control bg-primary-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
+        class="btn btn-primary btn-sm"
         @click="generate"
       >
         Gerar
@@ -70,16 +70,16 @@ generate()
         <h3 class="font-display font-semibold text-ink-950">Resultado</h3>
         <button
           type="button"
-          class="text-sm text-primary-600 hover:underline dark:text-primary-400"
+          class="link text-sm font-semibold"
           @click="copyAll"
         >
           {{ copied ? 'Copiado!' : 'Copiar tudo' }}
         </button>
       </div>
-      <div class="mt-3 overflow-x-auto rounded-control border border-border bg-surface">
+      <div class="mt-3 overflow-x-auto rounded-control border border-border bg-elevated">
         <table class="w-full text-left text-sm">
           <thead>
-            <tr class="divide-x divide-border border-b border-border">
+            <tr class="divide-x divide-border border-b border-border bg-surface">
               <th v-for="field in activeFields" :key="field.id" class="px-4 py-2 font-medium text-ink-700">
                 {{ field.label }}
               </th>

@@ -2,7 +2,8 @@
   "nav": {
     "home": "Início",
     "blog": "Blog",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "mainLabel": "Navegação principal"
   },
   "niche": {
     "tools": "Ferramentas",
@@ -15,7 +16,9 @@
   "home": {
     "subheadline": "Artigos, minijogos, ferramentas e muito mais",
     "popularTools": "Ferramentas populares",
-    "latestArticles": "Últimos artigos"
+    "latestArticles": "Últimos artigos",
+    "exploreTools": "Explorar ferramentas",
+    "readArticles": "Ler artigos"
   },
   "footer": {
     "explore": "Explorar",
