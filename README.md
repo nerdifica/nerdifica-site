@@ -76,6 +76,12 @@ no ambiente do contêiner `site` e rode `docker compose up -d site`. Rollback = 
 **Cuidados:**
 - Nunca cacheie o HTML (nginx `proxy_cache`, CDN, `routeRules` com `swr`/`prerender`): o nonce é
   por resposta e uma página cacheada teria um nonce que não bate com o header.
+- **Nunca use `v-html` ou HTML cru com dados de terceiros ou vindos da API.** O nonce é aplicado
+  depois do render, a todo `<script>` do `<head>` e do corpo da primeira passada: um `<script>`
+  que entrasse por esse caminho ganharia nonce e executaria apesar da CSP.
+- Relatórios em `/_csp-report` não são autenticados e podem ser falsificados por qualquer um.
+  Tratar o log como indicativo, nunca como prova. Um flood de relatórios falsos consome o teto de
+  linhas por janela (o contador `dropped` sobe) e pode esconder violações reais.
 - Em `enforce`, scripts inline novos adicionados por `useHead` durante navegação client-side (sem
   nonce) são bloqueados. Scripts carregados por um script já confiável (`strict-dynamic`) funcionam.
   Inclua scripts novos no SSR (`useHead` no setup) ou carregue-os por um script existente.
