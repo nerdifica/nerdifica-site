@@ -72,3 +72,48 @@ describe('applyNonceToHtml', () => {
     )
   })
 })
+
+describe('applyNonceToHtml attribute parsing', () => {
+  it('handles ">" inside a quoted attribute value', () => {
+    expect(applyNonceToHtml('<script data-x="a>b" src="/a.js"></script>', N)).toBe(
+      `<script nonce="${N}" data-x="a>b" src="/a.js"></script>`
+    )
+  })
+  it('handles upper case tags', () => {
+    expect(applyNonceToHtml('<SCRIPT SRC="/a.js"></SCRIPT>', N)).toBe(
+      `<SCRIPT nonce="${N}" SRC="/a.js"></SCRIPT>`
+    )
+    expect(applyNonceToHtml('<LINK REL="modulepreload" HREF="/a.js">', N)).toBe(
+      `<LINK nonce="${N}" REL="modulepreload" HREF="/a.js">`
+    )
+  })
+  it('accepts rel with single quotes or without quotes', () => {
+    expect(applyNonceToHtml("<link rel='modulepreload' href='/a.js'>", N)).toBe(
+      `<link nonce="${N}" rel='modulepreload' href='/a.js'>`
+    )
+    expect(applyNonceToHtml('<link rel=modulepreload href=/a.js>', N)).toBe(
+      `<link nonce="${N}" rel=modulepreload href=/a.js>`
+    )
+  })
+  it('does not touch a link that already has a nonce', () => {
+    const tag = '<link rel="modulepreload" nonce="x" href="/a.js">'
+    expect(applyNonceToHtml(tag, N)).toBe(tag)
+  })
+  it('handles line breaks inside the tag', () => {
+    expect(applyNonceToHtml('<script\n  src="/a.js"\n  async></script>', N)).toBe(
+      `<script nonce="${N}"\n  src="/a.js"\n  async></script>`
+    )
+  })
+  it('is not fooled by quoted values that look like attributes', () => {
+    // " nonce=" inside a value is not a nonce attribute
+    expect(applyNonceToHtml('<script data-x="a nonce=b" src="/a.js"></script>', N)).toBe(
+      `<script nonce="${N}" data-x="a nonce=b" src="/a.js"></script>`
+    )
+    // " rel=modulepreload" inside a value does not make a stylesheet a preload
+    const sheet = '<link rel="stylesheet" title="x rel=modulepreload" href="/a.css">'
+    expect(applyNonceToHtml(sheet, N)).toBe(sheet)
+    // " as=script" inside a value does not make a font preload a script preload
+    const font = '<link rel="preload" as="font" data-x="as=script" href="/f.woff2">'
+    expect(applyNonceToHtml(font, N)).toBe(font)
+  })
+})
