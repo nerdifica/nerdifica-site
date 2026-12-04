@@ -35,9 +35,56 @@ Todas vazias por padrão (recurso desligado). As `NUXT_PUBLIC_*` valem no build 
 | `NUXT_PUBLIC_GA_ID` | ID do GA4 (`G-...`): liga GA4 + Consent Mode v2 |
 | `NUXT_PUBLIC_GA_CONSENT_REST` | `denied` (padrão) ou `granted`: consentimento padrão fora do EEE/UK/CH |
 | `NUXT_ENABLED_LOCALES` | só build; padrão `pt-br` (ex.: `pt-br,es`) |
+| `NUXT_CSP_MODE` | CSP de scripts: `report-only` (padrão), `enforce` ou `off`. **Só runtime** (não precisa de rebuild); ver "CSP de scripts" |
 
 Teste de aceite da Fase 0 (use os mesmos valores com que o servidor subiu):
 `node scripts/adsense-phase0-check.mjs http://localhost:3000 [--allow-placeholders]`.
+
+## CSP de scripts
+
+O servidor gera um nonce por requisição (`server/plugins/csp.ts`, hook `render:html`), coloca
+`nonce="..."` em todo `<script>` e nos `modulepreload`/`preload as=script` do HTML e envia um header só
+com `script-src 'nonce-...' 'strict-dynamic' https: 'unsafe-inline' 'report-sample'` (os dois últimos
+só valem para navegadores sem suporte a CSP3; os modernos usam nonce + `strict-dynamic`). O nginx
+manda outro header `Content-Security-Policy` com o restante da política (`object-src`, `base-uri`,
+etc.); os navegadores aplicam os dois ao mesmo tempo, então um header não sobrescreve o outro.
+Violações chegam em `POST /_csp-report` e saem no stdout como uma linha JSON (sem IP nem user agent).
+
+**Ler os relatórios** (no servidor):
+
+```bash
+docker compose logs site --since 24h | grep csp-report
+# agrupado por recurso bloqueado:
+docker compose logs site --since 24h --no-log-prefix | grep '"tag":"csp-report"'   | jq -r 'select(.blocked) | [.mode, .dir, .blocked] | @tsv' | sort | uniq -c | sort -rn
+```
+
+Linhas com `"dropped":N` indicam que o teto de linhas por janela (200 por 10 min) foi atingido.
+`n` é o total de ocorrências desde a última linha daquela chave.
+
+**Ruído esperado:** extensões de navegador (`chrome-extension:` etc. já são descartadas),
+`inline`/`eval` vindos de extensões, antivírus que injetam script e bots. O que importa são
+violações com `doc` do próprio site e `blocked` da própria origem ou do Google.
+
+**Critério para `enforce`:** pelo menos 14 dias em `report-only`; 7 dias seguidos sem violações da
+própria origem/Google, ao menos 7 desses dias com o AdSense servindo anúncios; Lighthouse limpo;
+`node scripts/csp-check.mjs http://localhost:3000 --spawn-enforce` verde.
+
+**Trocar o modo / rollback (sem rebuild):** defina `NUXT_CSP_MODE=enforce` (ou `report-only`, `off`)
+no ambiente do contêiner `site` e rode `docker compose up -d site`. Rollback = voltar para
+`report-only`.
+
+**Cuidados:**
+- Nunca cacheie o HTML (nginx `proxy_cache`, CDN, `routeRules` com `swr`/`prerender`): o nonce é
+  por resposta e uma página cacheada teria um nonce que não bate com o header.
+- **Nunca use `v-html` ou HTML cru com dados de terceiros ou vindos da API.** O nonce é aplicado
+  depois do render, a todo `<script>` do `<head>` e do corpo da primeira passada: um `<script>`
+  que entrasse por esse caminho ganharia nonce e executaria apesar da CSP.
+- Relatórios em `/_csp-report` não são autenticados e podem ser falsificados por qualquer um.
+  Tratar o log como indicativo, nunca como prova. Um flood de relatórios falsos consome o teto de
+  linhas por janela (o contador `dropped` sobe) e pode esconder violações reais.
+- Em `enforce`, scripts inline novos adicionados por `useHead` durante navegação client-side (sem
+  nonce) são bloqueados. Scripts carregados por um script já confiável (`strict-dynamic`) funcionam.
+  Inclua scripts novos no SSR (`useHead` no setup) ou carregue-os por um script existente.
 
 ## Testes e QA
 
@@ -48,6 +95,8 @@ node scripts/smoke.mjs http://localhost:3000     # smoke: toda URL do sitemap (2
 node scripts/smoke.mjs https://nerdifica.com     # o mesmo contra produção (só GETs)
 SEO_AUDIT_BASE_URL=http://localhost:3000 node scripts/seo-audit.mjs
 node scripts/adsense-phase0-check.mjs http://localhost:3000
+node scripts/csp-check.mjs http://localhost:3000                   # CSP de scripts (modo = NUXT_CSP_MODE do servidor)
+node scripts/csp-check.mjs http://localhost:3000 --spawn-enforce   # + sobe um servidor em enforce na porta 3101
 ```
 
 **Regra para toda ferramenta nova:** o cálculo/lógica fica num módulo TypeScript puro (sem `ref`/`computed`,
@@ -59,7 +108,7 @@ mostrado na UI), mais os casos de borda. O composable só liga o módulo puro à
 ### CI (`.github/workflows/deploy.yml`)
 
 - **Pull request para `master`:** `test` (typecheck + `npm test`) → `seo-quality` (build, sobe o
-  servidor, seo-audit, adsense-phase0-check, smoke). `lighthouse` roda em paralelo e **não bloqueia**
+  servidor, seo-audit, adsense-phase0-check, smoke, csp-check). `lighthouse` roda em paralelo e **não bloqueia**
   (relatórios no artefato `lighthouse-reports`). Nada é publicado nem implantado.
 - **Push em `master` (merge = deploy):** o mesmo gate, depois `build-and-push` → `deploy` →
   `smoke-production` (espera o novo build entrar no ar e roda o smoke contra https://nerdifica.com;

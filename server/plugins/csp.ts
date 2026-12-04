@@ -1,0 +1,48 @@
+import {
+  buildReportingEndpoints,
+  buildScriptSrcPolicy,
+  cspHeaderName,
+  generateCspNonce,
+  resolveCspMode,
+} from '../lib/csp'
+import { applyNonceToHead, applyNonceToParts } from '../lib/csp-apply'
+
+const REPORT_PATH = '/_csp-report'
+const REPORT_GROUP = 'csp'
+
+// Per-request nonce CSP for scripts. Runs on `render:html`, i.e. only for pages rendered by the
+// Nuxt renderer; sitemap, robots, ads.txt, /_nuxt/* and redirects never reach this hook.
+export default defineNitroPlugin((nitroApp) => {
+  if (import.meta.dev || import.meta.prerender) return
+
+  nitroApp.hooks.hook('render:html', (html, { event }) => {
+    const mode = resolveCspMode(useRuntimeConfig(event).csp?.mode)
+    if (mode === 'off') return
+
+    const nonce = generateCspNonce()
+    applyNonceToParts(html, mode, nonce)
+    event.context.cspNonce = nonce
+
+    const { origin } = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true })
+    setResponseHeader(
+      event,
+      cspHeaderName(mode),
+      buildScriptSrcPolicy(nonce, { reportUri: REPORT_PATH, reportToGroup: REPORT_GROUP })
+    )
+    setResponseHeader(
+      event,
+      'Reporting-Endpoints',
+      buildReportingEndpoints(origin, REPORT_GROUP, REPORT_PATH)
+    )
+  })
+
+  // Second pass: other plugins (e.g. @nuxtjs/i18n's strict-SEO JSON block) append their own tags
+  // to the head after this plugin's `render:html` hook ran. Tags that already carry a nonce are
+  // left alone, and only the <head> is rewritten (markup added to the body afterwards gets none).
+  nitroApp.hooks.hook('render:response', (response, { event }) => {
+    const nonce = event.context.cspNonce as string | undefined
+    if (nonce && typeof response.body === 'string') {
+      response.body = applyNonceToHead(response.body, nonce)
+    }
+  })
+})

@@ -7,11 +7,14 @@
 // is a no-op when testing production itself). Checks per page:
 //   HTTP 200, non-empty <title>, exactly one <h1>, <link rel="canonical">, a <main>, and no Nuxt
 //   error page (error in the payload, __NUXT_ERROR__, "<status> - " error title).
-// Also: /robots.txt answers 200 and the sitemap lists at least one URL.
+// When the response carries a CSP (or CSP-Report-Only) with a nonce, every <script> must carry
+// that nonce (see scripts/csp-html.mjs). Also: /robots.txt answers 200 and the sitemap lists at least one URL.
 //
 // Env: SMOKE_CONCURRENCY (default 4), SMOKE_RETRIES (default 3, network errors / 5xx only),
 // SMOKE_TIMEOUT_MS (default 20000).
 // Exit code 0 = all good, 1 = at least one failure (table printed), 2 = could not run.
+
+import { checkCspHtml, extractHeaderNonce } from './csp-html.mjs'
 
 const ARGS = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const BASE = (ARGS[0] || process.env.SMOKE_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '')
@@ -43,7 +46,7 @@ async function get(url, accept = 'text/html') {
         lastError = new Error(`HTTP ${res.status}`)
         continue
       }
-      return { status: res.status, body }
+      return { status: res.status, body, headers: res.headers }
     } catch (err) {
       lastError = err
     }
@@ -54,7 +57,7 @@ async function get(url, accept = 'text/html') {
 const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'))
 
 /** Returns a list of problems with the page (empty = OK). */
-function checkPage(status, html) {
+function checkPage(status, html, headers) {
   const problems = []
   if (status !== 200) problems.push(`HTTP ${status}`)
 
@@ -81,6 +84,11 @@ function checkPage(status, html) {
       problems.push('unparseable __NUXT_DATA__ payload')
     }
   }
+
+  const csp =
+    headers?.get('content-security-policy') || headers?.get('content-security-policy-report-only')
+  const nonce = extractHeaderNonce(csp)
+  if (nonce) problems.push(...checkCspHtml(html, nonce).map((p) => `CSP: ${p}`))
   return problems
 }
 
@@ -133,8 +141,8 @@ async function main() {
   await mapLimit(urls, CONCURRENCY, async (url) => {
     const path = url.slice(BASE.length) || '/'
     try {
-      const { status, body } = await get(url)
-      const problems = checkPage(status, body)
+      const { status, body, headers } = await get(url)
+      const problems = checkPage(status, body, headers)
       for (const p of problems) failures.push([path, p])
       console.log(`${problems.length ? 'FAIL' : ' ok '} ${path}`)
     } catch (err) {

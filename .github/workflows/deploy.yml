@@ -81,6 +81,9 @@ jobs:
       - name: Smoke test (local build)
         if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/smoke.mjs "$BASE_URL"
+      - name: CSP check
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        run: node scripts/csp-check.mjs "$BASE_URL" --spawn-enforce
       - name: Server log
         if: ${{ always() && steps.server.outcome != 'skipped' }}
         run: cat server.log || true
