@@ -64,12 +64,12 @@ manda outro header `Content-Security-Policy` com o restante da política (`objec
 etc.); os navegadores aplicam os dois ao mesmo tempo, então um header não sobrescreve o outro.
 Violações chegam em `POST /_csp-report` e saem no stdout como uma linha JSON (sem IP nem user agent).
 
-**Ler os relatórios** (no servidor, na pasta da pilha; os relatórios saem no log do contêiner `site`):
+**Ler os relatórios** (no servidor, em `/opt/nerdifica`, com `sudo`; os relatórios saem no log do contêiner `site`, que o Docker guarda em 3 arquivos de 10 MB, então copie as contagens periodicamente):
 
 ```bash
-docker compose logs site --since 24h | grep csp-report
+sudo docker compose logs site --since 24h | grep csp-report
 # agrupado por recurso bloqueado:
-docker compose logs site --since 24h --no-log-prefix | grep '"tag":"csp-report"'   | jq -r 'select(.blocked) | [.mode, .dir, .blocked] | @tsv' | sort | uniq -c | sort -rn
+sudo docker compose logs site --since 24h --no-log-prefix | grep '"tag":"csp-report"'   | jq -r 'select(.blocked) | [.mode, .dir, .blocked] | @tsv' | sort | uniq -c | sort -rn
 ```
 
 Linhas com `"dropped":N` indicam que o teto de linhas por janela (200 por 10 min) foi atingido.
@@ -84,8 +84,8 @@ violações com `doc` do próprio site e `blocked` da própria origem ou do Goog
 `node scripts/csp-check.mjs http://localhost:3000 --spawn-enforce` verde.
 
 **Trocar o modo / rollback (sem rebuild):** em produção a variável vem do `.env` da pilha no servidor
-(`/opt/nerdifica`, legível só por root), repassada pelo `docker-compose.yml` ao contêiner `site`. Edite
-`NUXT_CSP_MODE` (`report-only`, `enforce` ou `off`) e rode `docker compose up -d site` nessa pasta, que
+(`/opt/nerdifica`, legível só por root), repassada pelo `docker-compose.yml` ao contêiner `site`. Edite (com `sudo`)
+`NUXT_CSP_MODE` (`report-only`, `enforce` ou `off`) e rode `sudo docker compose up -d site` nessa pasta, que
 recria só o site com o novo valor. Rollback = voltar para `report-only`. Em desenvolvimento, exporte a
 variável antes de subir o servidor.
 
@@ -136,5 +136,5 @@ mostrado na UI), mais os casos de borda. O composable só liga o módulo puro à
   3. `smoke-production`: espera o novo build entrar no ar e roda o smoke contra https://nerdifica.com. Uma
      falha aqui deixa o workflow vermelho, mas não desfaz o deploy; nesse caso reverta o commit em `master`.
 - As GitHub Actions estão fixadas por SHA de commit e o Dependabot (Actions, Docker e npm) as mantém
-  atualizadas. O repositório tem secret scanning com push protection e um ruleset em `master` que impede
-  apagar a branch e fazer force push.
+  atualizadas. O repositório tem secret scanning com push protection e proteção da branch master.
+- O deploy usa o segredo `DEPLOY_SSH_KEY`, o segredo `DEPLOY_KNOWN_HOSTS` e a variável `DEPLOY_HOST`, no ambiente `production`.
