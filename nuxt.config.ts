@@ -119,12 +119,29 @@ export default defineNuxtConfig({
     sources: ['/api/__sitemap__/urls'],
   },
 
+  // Not used: the share image is a static file (app/app.vue). Turning the module off removes the
+  // /_og/* render endpoints and the signing secret it would otherwise bake into the server bundle.
+  ogImage: { enabled: false },
+
+  // Runtime SQLite database of Nuxt Content lives in /tmp, so the container's app directory can
+  // be read-only (docker-compose mounts a tmpfs there).
+  content: {
+    database: { type: 'sqlite', filename: '/tmp/contents.sqlite' },
+  },
+
   i18n: {
     baseUrl: 'https://nerdifica.com',
     experimental: { strictSeo: true },
     locales: enabledLocales,
     defaultLocale: 'pt-br',
     strategy: 'prefix',
+    // Same behaviour as the defaults, but the language cookie is HTTPS-only.
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      redirectOn: 'root',
+      cookieSecure: true,
+    },
   },
 
   runtimeConfig: {

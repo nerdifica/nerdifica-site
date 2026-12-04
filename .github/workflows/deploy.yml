@@ -13,6 +13,9 @@ concurrency:
   group: ${{ github.event_name == 'push' && 'deploy-site' || format('ci-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 env:
   IMAGE: ghcr.io/nerdifica/nerdifica-site
   PRODUCTION_URL: https://nerdifica.com
@@ -21,14 +24,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Runtime dependencies only. Critical advisories fail the build; lower ones are
+      # handled by Dependabot PRs.
+      - name: Known vulnerabilities in dependencies (npm audit)
+        run: npm audit --omit=dev --audit-level=critical
 
   seo-quality:
     needs: test
@@ -46,8 +53,8 @@ jobs:
       NUXT_ENABLED_LOCALES: ${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
       BASE_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -94,8 +101,8 @@ jobs:
       NUXT_PUBLIC_GA_CONSENT_REST: ${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
       NUXT_ENABLED_LOCALES: ${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -103,7 +110,7 @@ jobs:
       - run: npm run build
       - name: Lighthouse CI (lighthouserc.json)
         run: npx --yes @lhci/cli@0.15.x autorun
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: lighthouse-reports
@@ -119,14 +126,40 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (load locally for the scan)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          build-args: |
+            NUXT_PUBLIC_API_BASE=${{ vars.NUXT_PUBLIC_API_BASE }}
+            NUXT_PUBLIC_ADSENSE_ID=${{ vars.NUXT_PUBLIC_ADSENSE_ID }}
+            NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM=${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_HOME_BOTTOM }}
+            NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM=${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_NICHE_BOTTOM }}
+            NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM=${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_TOOL_BOTTOM }}
+            NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM=${{ vars.NUXT_PUBLIC_ADSENSE_SLOTS_BLOG_BOTTOM }}
+            NUXT_PUBLIC_GA_ID=${{ vars.NUXT_PUBLIC_GA_ID }}
+            NUXT_PUBLIC_GA_CONSENT_REST=${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
+            NUXT_ENABLED_LOCALES=${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Scan image (Trivy, fixable CRITICAL fails the build)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true
@@ -144,12 +177,12 @@ jobs:
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   deploy:
     needs: build-and-push
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    environment: production
     outputs:
       previous_build_id: ${{ steps.before.outputs.build_id }}
     steps:
@@ -160,17 +193,17 @@ jobs:
           ID=$(curl -sf --max-time 10 "$PRODUCTION_URL/_nuxt/builds/latest.json" | jq -r '.id // empty' || true)
           echo "Current build id: ${ID:-<none>}"
           echo "build_id=$ID" >> "$GITHUB_OUTPUT"
-      - uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          command_timeout: 5m
-          script: |
-            cd ${{ secrets.INFRA_DIR }}
-            sudo -n docker compose pull site
-            sudo -n docker compose up -d --no-deps site
-            sudo -n docker image prune -f
+      # The server only accepts "site <sha>" from this key (forced command).
+      - name: Deploy over SSH (pinned host key)
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          timeout 5m ssh -i ~/.ssh/deploy_key -o HostKeyAlias=nerdifica-prod -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=30 "deploy@$DEPLOY_HOST" "site $GITHUB_SHA"
 
   # Post-deploy check against production. Red on failure; there is no automatic rollback.
   smoke-production:
@@ -178,8 +211,8 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Wait for the new build to be live
