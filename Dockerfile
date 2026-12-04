@@ -39,7 +39,9 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000
 RUN groupadd --system nuxt && useradd --system --gid nuxt --home-dir /app nuxt
-COPY --from=build --chown=nuxt:nuxt /app/.output ./.output
+# Build output stays root-owned: the app user can run it but not rewrite it. Nuxt Content
+# writes its runtime database to /tmp (see nuxt.config.ts).
+COPY --from=build /app/.output ./.output
 USER nuxt
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]
