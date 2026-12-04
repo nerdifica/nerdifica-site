@@ -2,7 +2,21 @@
 
 Frontend do [nerdifica.com](https://nerdifica.com) — site de ferramentas online multi-nicho, com blog, em PT-BR/ES/EN. Nuxt 4 + Tailwind CSS v4 + Nuxt Content.
 
-Backend (FastAPI) fica em `../nerdifica-api`.
+Backend (FastAPI) fica em [`nerdifica-api`](https://github.com/nerdifica/nerdifica-api); a infraestrutura
+(nginx, TLS, deploy, auditoria de segurança) fica em [`nerdifica-infra`](https://github.com/nerdifica/nerdifica-infra).
+
+## Como roda em produção
+
+O site é um servidor Nuxt (Nitro, Node 24) dentro de um contêiner. Em produção:
+
+- A imagem (`ghcr.io/nerdifica/nerdifica-site`, privada no GHCR) é construída pelo CI e publicada com a tag
+  do SHA do commit. O servidor roda exatamente aquele SHA (não há uso de `latest` no servidor).
+- O contêiner roda como usuário sem privilégios, com sistema de arquivos somente leitura (o banco SQLite do
+  Nuxt Content fica em `/tmp`, num `tmpfs`), limite de memória e sem capabilities extras.
+- Quem fala com a internet é o nginx (TLS, cabeçalhos de segurança, limites de requisição), que repassa para
+  o site na porta 3000. Os cabeçalhos HTTP vêm do nginx; a CSP de scripts, com nonce, vem do próprio site.
+- O healthcheck do contêiner consulta `/pt-br`. Se o novo contêiner não ficar saudável em até 120 s, o
+  servidor volta sozinho para a versão anterior.
 
 ## Desenvolvimento
 
@@ -35,7 +49,7 @@ Todas vazias por padrão (recurso desligado). As `NUXT_PUBLIC_*` valem no build 
 | `NUXT_PUBLIC_GA_ID` | ID do GA4 (`G-...`): liga GA4 + Consent Mode v2 |
 | `NUXT_PUBLIC_GA_CONSENT_REST` | `denied` (padrão) ou `granted`: consentimento padrão fora do EEE/UK/CH |
 | `NUXT_ENABLED_LOCALES` | só build; padrão `pt-br` (ex.: `pt-br,es`) |
-| `NUXT_CSP_MODE` | CSP de scripts: `report-only` (padrão), `enforce` ou `off`. **Só runtime** (não precisa de rebuild); ver "CSP de scripts" |
+| `NUXT_CSP_MODE` | CSP de scripts: `report-only` (padrão), `enforce` ou `off`. **Só runtime** (não precisa de rebuild); em produção vem do `.env` da pilha no servidor; ver "CSP de scripts" |
 
 Teste de aceite da Fase 0 (use os mesmos valores com que o servidor subiu):
 `node scripts/adsense-phase0-check.mjs http://localhost:3000 [--allow-placeholders]`.
@@ -50,7 +64,7 @@ manda outro header `Content-Security-Policy` com o restante da política (`objec
 etc.); os navegadores aplicam os dois ao mesmo tempo, então um header não sobrescreve o outro.
 Violações chegam em `POST /_csp-report` e saem no stdout como uma linha JSON (sem IP nem user agent).
 
-**Ler os relatórios** (no servidor):
+**Ler os relatórios** (no servidor, na pasta da pilha; os relatórios saem no log do contêiner `site`):
 
 ```bash
 docker compose logs site --since 24h | grep csp-report
@@ -65,13 +79,15 @@ Linhas com `"dropped":N` indicam que o teto de linhas por janela (200 por 10 min
 `inline`/`eval` vindos de extensões, antivírus que injetam script e bots. O que importa são
 violações com `doc` do próprio site e `blocked` da própria origem ou do Google.
 
-**Critério para `enforce`:** pelo menos 14 dias em `report-only`; 7 dias seguidos sem violações da
-própria origem/Google, ao menos 7 desses dias com o AdSense servindo anúncios; Lighthouse limpo;
+**Critério para `enforce`:** pelo menos 14 dias em `report-only` sem violações da própria origem/Google
+(dias "limpos"); ao menos 7 desses dias com o AdSense servindo anúncios; Lighthouse limpo;
 `node scripts/csp-check.mjs http://localhost:3000 --spawn-enforce` verde.
 
-**Trocar o modo / rollback (sem rebuild):** defina `NUXT_CSP_MODE=enforce` (ou `report-only`, `off`)
-no ambiente do contêiner `site` e rode `docker compose up -d site`. Rollback = voltar para
-`report-only`.
+**Trocar o modo / rollback (sem rebuild):** em produção a variável vem do `.env` da pilha no servidor
+(`/opt/nerdifica`, legível só por root), repassada pelo `docker-compose.yml` ao contêiner `site`. Edite
+`NUXT_CSP_MODE` (`report-only`, `enforce` ou `off`) e rode `docker compose up -d site` nessa pasta, que
+recria só o site com o novo valor. Rollback = voltar para `report-only`. Em desenvolvimento, exporte a
+variável antes de subir o servidor.
 
 **Cuidados:**
 - Nunca cacheie o HTML (nginx `proxy_cache`, CDN, `routeRules` com `swr`/`prerender`): o nonce é
@@ -105,11 +121,20 @@ sem Nuxt) ao lado do composable — ex.: `composables/compoundInterest.ts` usado
 numéricos do prompt da release (valores de entrada → resultado esperado, com o mesmo arredondamento
 mostrado na UI), mais os casos de borda. O composable só liga o módulo puro à reatividade.
 
-### CI (`.github/workflows/deploy.yml`)
+### CI e deploy (`.github/workflows/deploy.yml`)
 
-- **Pull request para `master`:** `test` (typecheck + `npm test`) → `seo-quality` (build, sobe o
-  servidor, seo-audit, adsense-phase0-check, smoke, csp-check). `lighthouse` roda em paralelo e **não bloqueia**
-  (relatórios no artefato `lighthouse-reports`). Nada é publicado nem implantado.
-- **Push em `master` (merge = deploy):** o mesmo gate, depois `build-and-push` → `deploy` →
-  `smoke-production` (espera o novo build entrar no ar e roda o smoke contra https://nerdifica.com;
-  falha deixa o workflow vermelho, sem rollback automático).
+- **Pull request para `master`:** `test` (typecheck, `npm test` e `npm audit --omit=dev --audit-level=critical`)
+  → `seo-quality` (build, sobe o servidor, seo-audit, adsense-phase0-check, smoke, csp-check). `lighthouse`
+  roda em paralelo e **não bloqueia** (relatórios no artefato `lighthouse-reports`). Nada é publicado nem
+  implantado.
+- **Push em `master` (merge = deploy):** o mesmo gate, depois:
+  1. `build-and-push`: constrói a imagem, escaneia com o Trivy (CRITICAL com correção disponível reprova) e
+     publica `ghcr.io/nerdifica/nerdifica-site` com as tags `latest` e `<sha>`;
+  2. `deploy` (ambiente `production` do GitHub, só `master`): conecta por SSH como o usuário `deploy` e
+     executa `site <sha>`. O servidor só aceita esse comando (comando forçado) e, se o contêiner novo não
+     ficar saudável, volta sozinho para o SHA anterior;
+  3. `smoke-production`: espera o novo build entrar no ar e roda o smoke contra https://nerdifica.com. Uma
+     falha aqui deixa o workflow vermelho, mas não desfaz o deploy; nesse caso reverta o commit em `master`.
+- As GitHub Actions estão fixadas por SHA de commit e o Dependabot (Actions, Docker e npm) as mantém
+  atualizadas. O repositório tem secret scanning com push protection e um ruleset em `master` que impede
+  apagar a branch e fazer force push.
