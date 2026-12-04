@@ -213,7 +213,7 @@ const CHECKS = [
   },
   {
     id: 'REPORT-ENDPOINT',
-    name: '/_csp-report: 204 válido (legado e reports+json), 415, 413, 400, GET não-2xx, 30 POSTs iguais',
+    name: '/_csp-report: 204 válido (legado e reports+json), 415, 413, 400, GET 405 com Allow: POST, 30 POSTs iguais',
     async run(ctx) {
       const b = ctx.base
       const legacy = await post(b, reportBody(), 'application/csp-report')
@@ -232,7 +232,8 @@ const CHECKS = [
       const bad = await post(b, '{not json', 'application/csp-report')
       if (bad.status !== 400) fail(`JSON inválido: ${bad.status}, esperado 400`)
       const get = await request(b, '/_csp-report', { accept: '*/*' })
-      if (get.status >= 200 && get.status < 300) fail(`GET respondeu ${get.status}`)
+      if (get.status !== 405) fail(`GET respondeu ${get.status}, esperado 405`)
+      if (get.headers.get('allow') !== 'POST') fail(`GET sem Allow: POST (Allow="${get.headers.get('allow')}")`)
       const burst = await Promise.all(Array.from({ length: 30 }, () => post(b, reportBody(), 'application/csp-report')))
       const odd = burst.filter((r) => r.status !== 204)
       if (odd.length) fail(`${odd.length}/30 POSTs iguais sem 204 (${odd[0].status})`)
@@ -298,6 +299,8 @@ const ENFORCE_CHECKS = [
       const ads = scripts.find((m) => /adsbygoogle\.js/.test(m[0]))
       if (!consent) fail('script inline de consent não encontrado (NUXT_PUBLIC_GA_ID não chegou ao servidor?)')
       if (!ads) fail('adsbygoogle.js não encontrado (NUXT_PUBLIC_ADSENSE_ID não chegou ao servidor?)')
+      const slp = scripts.find((m) => /data-nuxt-i18n-slp/.test(m[0]))
+      if (slp && !slp[0].includes(`nonce="${nonce}"`)) fail('script data-nuxt-i18n-slp sem o nonce do header')
       for (const [name, m] of [['consent', consent], ['adsbygoogle.js', ads]]) {
         if (!m[0].includes(`nonce="${nonce}"`)) fail(`${name} sem o nonce do header`)
       }
