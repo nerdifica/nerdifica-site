@@ -145,6 +145,11 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Script CSP mode (server/plugins/csp.ts): 'report-only' (default), 'enforce' or 'off'.
+    // Private; overridable at runtime by NUXT_CSP_MODE without a rebuild.
+    csp: {
+      mode: process.env.NUXT_CSP_MODE || 'report-only',
+    },
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000',
       // GA4 measurement ID (G-XXXXXXXXXX). Empty = no Google Analytics script and no cookies.
