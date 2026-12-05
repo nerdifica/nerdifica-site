@@ -133,7 +133,8 @@ mostrado na UI), mais os casos de borda. O composable só liga o módulo puro à
   2. `deploy` (ambiente `production` do GitHub, só `master`): conecta por SSH como o usuário `deploy` e
      executa `site <sha>`. O servidor só aceita esse comando (comando forçado) e, se o contêiner novo não
      ficar saudável, volta sozinho para o SHA anterior;
-  3. `smoke-production`: espera o novo build entrar no ar e roda o smoke contra https://nerdifica.com. Uma
+  3. `smoke-production`: espera produção servir o build id da imagem publicada (lido no `build-and-push`;
+     numa mudança só de docs o build em cache mantém o mesmo id, e isso não é falha) e roda o smoke contra https://nerdifica.com. Uma
      falha aqui deixa o workflow vermelho, mas não desfaz o deploy; nesse caso reverta o commit em `master`.
 - As GitHub Actions estão fixadas por SHA de commit e o Dependabot (Actions, Docker e npm) as mantém
   atualizadas. O repositório tem secret scanning com push protection e proteção da branch master.
