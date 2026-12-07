@@ -166,11 +166,11 @@ jobs:
           [ -n "$ID" ] || { echo "::error::No build id in the image"; exit 1; }
           echo "Image build id: $ID"
           echo "build_id=$ID" >> "$GITHUB_OUTPUT"
-      - name: Scan image (Trivy, fixable CRITICAL fails the build)
+      - name: Scan image (Trivy, fixable CRITICAL/HIGH fail the build)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
-          severity: CRITICAL
+          severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
       - name: Push

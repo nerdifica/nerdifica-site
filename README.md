@@ -128,7 +128,7 @@ mostrado na UI), mais os casos de borda. O composable só liga o módulo puro à
   roda em paralelo e **não bloqueia** (relatórios no artefato `lighthouse-reports`). Nada é publicado nem
   implantado.
 - **Push em `master` (merge = deploy):** o mesmo gate, depois:
-  1. `build-and-push`: constrói a imagem, escaneia com o Trivy (CRITICAL com correção disponível reprova) e
+  1. `build-and-push`: constrói a imagem, escaneia com o Trivy (CRITICAL ou HIGH com correção disponível reprova, como na auditoria semanal) e
      publica `ghcr.io/nerdifica/nerdifica-site` com as tags `latest` e `<sha>`;
   2. `deploy` (ambiente `production` do GitHub, só `master`): conecta por SSH como o usuário `deploy` e
      executa `site <sha>`. O servidor só aceita esse comando (comando forçado) e, se o contêiner novo não
