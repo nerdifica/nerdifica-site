@@ -12,6 +12,7 @@ faq:
     answer: São números no formato brasileiro de celular, com DDD de uma lista de códigos existentes e nove dígitos aleatórios. Podem coincidir com linhas reais por acaso; por isso não devem ser usados para ligar nem para enviar mensagens.
   - question: Os dados ficam salvos ou são enviados para algum servidor?
     answer: A geração acontece no seu navegador. Os registros não são enviados para o servidor do Nerdifica e desaparecem ao fechar ou recarregar a página.
+updatedAt: '2026-12-02'
 ---
 
 ## O que é o gerador de dados

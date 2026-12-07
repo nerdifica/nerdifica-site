@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { createJiti } from 'jiti'
+import { contentPathFromFile } from './server/lib/content-path'
 
 const dirsIn = (path: string) =>
   readdirSync(path).filter((name) => statSync(join(path, name)).isDirectory())
@@ -34,12 +35,33 @@ async function buildNichesSitemapData() {
     }
   }
 
-  return { niches, tools }
+  return { niches, tools, ...ptBrContentPaths() }
+}
+
+// URL paths of the pt-br content the redirect middleware can map old /es and /en URLs to:
+// articles (content/pt-br/<niche>/blog/**) and pages outside the niches (institutional pages,
+// served at /pt-br/<slug>, and authors at /pt-br/autor/<slug>). Paths follow @nuxt/content's rules.
+function ptBrContentPaths() {
+  const contentDir = fileURLToPath(new URL('./content/pt-br', import.meta.url))
+  const files = readdirSync(contentDir, { recursive: true, encoding: 'utf8' })
+    .map((file) => file.replaceAll('\\', '/'))
+    .filter((file) => file.endsWith('.md'))
+
+  const blogPaths: string[] = []
+  const staticPaths: string[] = []
+  for (const file of files) {
+    const path = contentPathFromFile(file)
+    const [section, kind] = path.split('/')
+    if (kind === 'blog') blogPaths.push(`/pt-br/${path}`)
+    else if (section === 'institucional') staticPaths.push(`/pt-br/${path.split('/').pop()}`)
+    else if (section === 'autor') staticPaths.push(`/pt-br/${path}`)
+  }
+  return { blogPaths, staticPaths }
 }
 
 // Locales that are live. Spanish and English translations stay in the code base (i18n/locales,
 // per-niche/tool configs) but are switched off: they are not routed, not in the sitemap, have no
-// hreflang, and /es and /en answer 301 to the pt-br equivalent (see
+// hreflang, and /es and /en URLs answer 301 to their pt-br equivalent, or 404 without one (see
 // server/middleware/disabled-locale-redirect.ts). Build-time switch, e.g.
 // NUXT_ENABLED_LOCALES=pt-br,es to bring Spanish back once it has reviewed content.
 const ALL_LOCALES = [
@@ -62,10 +84,10 @@ export default defineNuxtConfig({
 
   hooks: {
     'nitro:config': async (nitroConfig) => {
-      const { niches, tools } = await buildNichesSitemapData()
+      const { niches, tools, blogPaths, staticPaths } = await buildNichesSitemapData()
       nitroConfig.virtual ||= {}
       nitroConfig.virtual['#niches-sitemap-data'] = () =>
-        `export const niches = ${JSON.stringify(niches)}\nexport const tools = ${JSON.stringify(tools)}\nexport const enabledLocales = ${JSON.stringify(enabledLocales.map((l) => l.code))}\n`
+        `export const niches = ${JSON.stringify(niches)}\nexport const tools = ${JSON.stringify(tools)}\nexport const enabledLocales = ${JSON.stringify(enabledLocales.map((l) => l.code))}\nexport const blogPaths = ${JSON.stringify(blogPaths)}\nexport const staticPaths = ${JSON.stringify(staticPaths)}\n`
     },
   },
 
@@ -118,6 +140,14 @@ export default defineNuxtConfig({
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
   },
+
+  // With a single live locale, / is permanently /pt-br: answer 301 instead of the i18n module's
+  // 302 (detectBrowserLanguage), so search engines move the root's signals to /pt-br. With more
+  // than one locale the root goes back to the language-detecting redirect.
+  routeRules:
+    enabledLocales.length === 1
+      ? { '/': { redirect: { to: `/${enabledLocales[0]!.code}`, statusCode: 301 } } }
+      : {},
 
   // Not used: the share image is a static file (app/app.vue). Turning the module off removes the
   // /_og/* render endpoints and the signing secret it would otherwise bake into the server bundle.

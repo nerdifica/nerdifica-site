@@ -42,7 +42,9 @@ const nicheNames = computed(() => niches.map((niche) => niche.name[locale.value]
 const pageTitle = `${appConfig.site.name} — ${appConfig.site.tagline[locale.value]}`
 
 useSeoMeta({
-  title: pageTitle,
+  // The site-wide title template already appends " | Nerdifica"; repeating the name here gave
+  // "Nerdifica — Seu universo nerd! | Nerdifica".
+  title: appConfig.site.tagline[locale.value],
   description: t('home.subheadline'),
   ogTitle: pageTitle,
   ogDescription: t('home.subheadline'),

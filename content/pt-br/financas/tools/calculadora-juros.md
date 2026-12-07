@@ -17,6 +17,7 @@ faq:
     answer: Não. O valor é bruto e nominal. Impostos, tarifas e a perda do poder de compra pela inflação reduzem o ganho real e dependem do produto e da época.
   - question: Posso usar o resultado para decidir um investimento ou um empréstimo?
     answer: Use como referência de ordem de grandeza. Para decidir, confira as condições reais no contrato ou no site da instituição e, se precisar, procure um profissional habilitado.
+updatedAt: '2026-12-02'
 ---
 
 ## O que é a calculadora de juros compostos

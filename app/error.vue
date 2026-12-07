@@ -4,6 +4,10 @@ defineProps<{
 }>()
 
 const { locale, t } = useI18n()
+
+// Error pages (404 and friends) must not look indexable; the header and the canonical/hreflang
+// links are handled in server/plugins/error-noindex.ts.
+useSeoMeta({ robots: 'noindex, follow' })
 </script>
 
 <template>
