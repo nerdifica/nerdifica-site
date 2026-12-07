@@ -163,7 +163,7 @@ const CHECKS = [
   },
   {
     id: 'F0.3',
-    name: 'es/en fora do ar: sitemap, hreflang e 301 para pt-br',
+    name: 'es/en fora do ar: sitemap, hreflang, 301 para o equivalente pt-br e 404 sem equivalente',
     async run(ctx) {
       const errors = []
 
@@ -193,8 +193,8 @@ const CHECKS = [
         ['/en/games', '/pt-br/jogos'],
         ['/es/finanzas/tool/calculadora-interes', '/pt-br/financas/tool/calculadora-juros'],
         ['/en/data-generator/tool/data-generator', '/pt-br/gerador-de-dados/tool/gerador-de-dados'],
-        ['/es/juegos/blog/qualquer-coisa', '/pt-br/jogos'],
-        ['/en/pagina-inexistente', '/pt-br'],
+        ['/es/juegos/blog', '/pt-br/jogos/blog'],
+        ['/es/sobre', '/pt-br/sobre'],
       ]
       for (const [from, to] of redirects) {
         const res = await get(from)
@@ -220,16 +220,26 @@ const CHECKS = [
           errors.push(`${from}: não é locale, não deveria redirecionar (${res.status} -> ${res.location})`)
         if (res.status >= 500) errors.push(`${from}: ${res.status}`)
       }
-      // malformed percent-encoding must never be a 500 (disabled locales still 301 to /pt-br)
+      // es/en URLs without a pt-br equivalent answer 404, not a redirect to the home or a hub
+      // (Google treats those as soft 404s; see server/lib/locale-redirect.ts). Malformed
+      // percent-encoding has no equivalent either, and must never be a 5xx.
+      for (const from of [
+        '/es/juegos/blog/qualquer-coisa',
+        '/en/pagina-inexistente',
+        '/es/finanzas/tool/no-existe',
+        '/es/%zz',
+        '/en/%zz',
+        '/es/%E0',
+        '/en/finanzas/%zz',
+        '/es/%',
+        '/es/finanzas/tool/%zz',
+      ]) {
+        const res = await get(from)
+        if (res.status !== 404) errors.push(`${from}: esperado 404, veio ${res.status} -> ${res.location}`)
+      }
       for (const from of ['/pt-br/%zz', '/pt-br/%E0', '/pt-br/%', '/pt-br/financas/%zz', '/%zz']) {
         const res = await get(from)
         if (res.status >= 500) errors.push(`${from}: ${res.status} (esperado nunca 5xx)`)
-      }
-      for (const from of ['/es/%zz', '/en/%zz', '/es/%E0', '/en/finanzas/%zz', '/es/%', '/es/finanzas/tool/%zz']) {
-        const res = await get(from)
-        if (res.status >= 500) errors.push(`${from}: ${res.status} (esperado 301)`)
-        else if (res.status !== 301 || pathOf(res.location || '').split('?')[0].replace(/\/$/, '') !== '/pt-br')
-          errors.push(`${from}: esperado 301 para /pt-br, veio ${res.status} -> ${res.location}`)
       }
 
       if (errors.length) fail(errors.join(' | '))
