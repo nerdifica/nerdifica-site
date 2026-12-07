@@ -1,6 +1,7 @@
 ---
 title: Termos de Uso
 description: Regras de uso do Nerdifica, incluindo o uso permitido do gerador de dados para testes de software, a natureza educativa das calculadoras e limites de responsabilidade.
+updatedAt: '2026-12-02'
 ---
 
 

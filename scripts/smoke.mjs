@@ -9,6 +9,9 @@
 //   error page (error in the payload, __NUXT_ERROR__, "<status> - " error title).
 // When the response carries a CSP (or CSP-Report-Only) with a nonce, every <script> must carry
 // that nonce (see scripts/csp-html.mjs). Also: /robots.txt answers 200 and the sitemap lists at least one URL.
+// SEO rules: sitemap pages are never noindex; a few permanent redirects (REDIRECT_CASES) answer
+// 301 to the right place; missing URLs (ERROR_CASES) answer 404 with X-Robots-Tag noindex and no
+// canonical/alternate pointing at them.
 //
 // Env: SMOKE_CONCURRENCY (default 4), SMOKE_RETRIES (default 3, network errors / 5xx only),
 // SMOKE_TIMEOUT_MS (default 20000).
@@ -85,11 +88,74 @@ function checkPage(status, html, headers) {
     }
   }
 
+  if (/noindex/i.test(headers?.get('x-robots-tag') ?? '')) problems.push('X-Robots-Tag noindex')
+  if (/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html)) problems.push('meta noindex')
+
   const csp =
     headers?.get('content-security-policy') || headers?.get('content-security-policy-report-only')
   const nonce = extractHeaderNonce(csp)
   if (nonce) problems.push(...checkCspHtml(html, nonce).map((p) => `CSP: ${p}`))
   return problems
+}
+
+// Redirects that must stay permanent (see nuxt.config.ts routeRules and
+// server/lib/locale-redirect.ts). [path, expected status, expected Location path or null].
+const REDIRECT_CASES = [
+  ['/', 301, '/pt-br'],
+  ['/pt-br/jogos/tool/gerador-de-dados', 301, '/pt-br/gerador-de-dados/tool/gerador-de-dados'],
+  ['/es', 301, '/pt-br'],
+  ['/en/finance/tool/interest-calculator', 301, '/pt-br/financas/tool/calculadora-juros'],
+  ['/es/sobre', 301, '/pt-br/sobre'],
+  ['/es/smoke-nao-existe', 404, null],
+]
+
+// Missing URLs: 404, never indexable, no canonical/hreflang/alternate pointing at them.
+// [path, Accept header].
+const ERROR_CASES = [
+  ['/pt-br/smoke-nao-existe', 'text/html'],
+  ['/pt-br/financas/tool/smoke-nao-existe', 'text/html'],
+  ['/pt-br/financas/blog/smoke-nao-existe', 'text/html'],
+  ['/pt-br/smoke-nao-existe', 'application/json'],
+  ['/pt-br/smoke-nao-existe.md', 'text/markdown'],
+]
+
+/** Returns a list of problems with an error response (empty = OK). */
+function checkErrorResponse(status, body, headers) {
+  const problems = []
+  if (status !== 404) problems.push(`HTTP ${status} (expected 404)`)
+  if (!/noindex/i.test(headers.get('x-robots-tag') ?? '')) {
+    problems.push(`X-Robots-Tag "${headers.get('x-robots-tag') ?? ''}" (expected noindex)`)
+  }
+  const link = headers.get('link')
+  if (link !== null && !link.trim()) problems.push('empty Link header')
+  if (/rel="?(?:alternate|canonical)/i.test(link ?? '')) problems.push(`Link header: ${link}`)
+  if (/<link[^>]+rel="(?:canonical|alternate)"/i.test(body)) problems.push('canonical/alternate <link>')
+  return problems
+}
+
+async function checkSeoRules(failures) {
+  for (const [path, status, location] of REDIRECT_CASES) {
+    try {
+      const res = await get(`${BASE}${path}`)
+      const got = res.headers.get('location')
+      const gotPath = got === null ? null : new URL(got, BASE).pathname
+      const ok = res.status === status && (location === null || gotPath === location)
+      if (!ok) failures.push([path, `HTTP ${res.status} -> ${got} (expected ${status} -> ${location})`])
+      console.log(`${ok ? ' ok ' : 'FAIL'} ${path} (redirect)`)
+    } catch (err) {
+      failures.push([path, err.message])
+    }
+  }
+  for (const [path, accept] of ERROR_CASES) {
+    try {
+      const { status, body, headers } = await get(`${BASE}${path}`, accept)
+      const problems = checkErrorResponse(status, body, headers)
+      for (const p of problems) failures.push([`${path} (${accept})`, p])
+      console.log(`${problems.length ? 'FAIL' : ' ok '} ${path} (404, ${accept})`)
+    } catch (err) {
+      failures.push([path, err.message])
+    }
+  }
 }
 
 async function mapLimit(items, limit, fn) {
@@ -150,6 +216,8 @@ async function main() {
       console.log(`FAIL ${path}`)
     }
   })
+
+  await checkSeoRules(failures)
 
   console.log(`\n${urls.length} URL(s) from ${sitemaps.length} sitemap(s) checked.`)
   if (failures.length) {

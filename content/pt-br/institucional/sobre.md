@@ -1,6 +1,7 @@
 ---
 title: Sobre o Nerdifica
 description: Conheça o Nerdifica, um site de ferramentas online, minijogos e artigos explicativos feito para ser simples, gratuito e útil no dia a dia.
+updatedAt: '2026-12-02'
 ---
 
 

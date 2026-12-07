@@ -1,6 +1,7 @@
 ---
 title: Política de Privacidade
 description: Saiba quais dados o Nerdifica coleta, como usamos cookies próprios e de terceiros (incluindo o Google), seus direitos pela LGPD e como entrar em contato.
+updatedAt: '2026-12-02'
 ---
 
 

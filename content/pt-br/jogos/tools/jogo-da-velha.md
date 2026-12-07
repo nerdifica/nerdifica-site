@@ -12,6 +12,7 @@ faq:
     answer: O centro ou um canto. O centro participa de 4 linhas de vitória, cada canto de 3 e cada lado de apenas 2. Começar por um lado costuma ser a pior escolha.
   - question: O jogo guarda placar ou dados pessoais?
     answer: Não. A partida roda no seu navegador, sem cadastro, e o tabuleiro é zerado ao reiniciar ou recarregar a página.
+updatedAt: '2026-12-02'
 ---
 
 ## O que é o jogo da velha

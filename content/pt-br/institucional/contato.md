@@ -1,6 +1,7 @@
 ---
 title: Contato
 description: Fale com o Nerdifica por e-mail para enviar dúvidas, correções, sugestões de ferramentas, pedidos sobre seus dados pessoais ou propostas de parceria.
+updatedAt: '2026-12-02'
 ---
 
 
