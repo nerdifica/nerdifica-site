@@ -11,8 +11,6 @@ export const MIN_WORDS = Object.freeze({ tool: 600, article: 900 })
  */
 export const ARTICLE_WORD_EXCEPTIONS = Object.freeze([
   { path: '/pt-br/financas/blog/como-calcular-juros-compostos', subida: 'A03' },
-  { path: '/pt-br/jogos/blog/como-jogar-jogo-da-velha', subida: 'A11' },
-  { path: '/pt-br/gerador-de-dados/blog/como-gerar-dados-ficticios-para-testes', subida: 'A14' },
 ])
 
 /**
@@ -21,10 +19,6 @@ export const ARTICLE_WORD_EXCEPTIONS = Object.freeze([
  * repeats, or whose page left the sitemap, fails until removed. Any new pair fails.
  */
 export const OVERLAP_EXCEPTIONS = Object.freeze([
-  // FAQ "Quem começa tem vantagem?" in the post and in the guide
-  { pair: ['/pt-br/jogos/blog/como-jogar-jogo-da-velha', '/pt-br/jogos/tool/jogo-da-velha'], subida: 'A11' },
-  // hub and tool share <title> and <h1> ("Gerador de dados")
-  { pair: ['/pt-br/gerador-de-dados', '/pt-br/gerador-de-dados/tool/gerador-de-dados'], subida: 'A14' },
 ])
 
 /** HTML of <main> (or <article>), '' when there is none. */
