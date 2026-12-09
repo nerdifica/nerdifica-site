@@ -18,11 +18,19 @@
 // nothing on success and throws an Error (message = what is wrong) on failure. It may return
 // { warnings: [...] } to pass with warnings (printed as WARN, they do not fail the run).
 //
-// Content minimums (words in <main>: tools, articles) and the temporary article exceptions live
-// in scripts/content-minimums.mjs.
+// Content minimums (words in <main>: tools, articles) and the temporary exceptions live in
+// scripts/content-minimums.mjs; the repeated-content rule (A01-DUP) in scripts/content-overlap.mjs.
 // ctx helpers: ctx.base, ctx.urls (all sitemap paths), ctx.get(path, opts), ctx.html(path).
 
-import { ARTICLE_WORD_EXCEPTIONS, MIN_WORDS, checkArticleWords, countWords, mainText } from './content-minimums.mjs'
+import {
+  ARTICLE_WORD_EXCEPTIONS,
+  MIN_WORDS,
+  OVERLAP_EXCEPTIONS,
+  checkArticleWords,
+  countWords,
+  mainText,
+} from './content-minimums.mjs'
+import { OVERLAP, checkOverlap, extractPage } from './content-overlap.mjs'
 
 const ARGS = process.argv.slice(2)
 const ALLOW_PLACEHOLDERS =
@@ -320,6 +328,17 @@ const CHECKS = [
       for (const url of urls) articles.push({ url, words: countWords(mainText(await html(url))) })
       const { errors, warnings } = checkArticleWords(articles)
       if (errors.length) fail([...errors, ...warnings.map((w) => `aviso: ${w}`)].join(' | '))
+      return { warnings }
+    },
+  },
+  {
+    id: 'A01-DUP',
+    name: `Sem texto repetido entre páginas (contenção <= ${OVERLAP.maxContainment * 100}%, bloco de ${OVERLAP.minBlockWords}+ palavras, FAQ, title/H1/description; exceções temporárias: ${OVERLAP_EXCEPTIONS.length})`,
+    async run(ctx) {
+      const pages = []
+      for (const url of ctx.urls) pages.push(extractPage(url, await html(url)))
+      const { errors, warnings } = checkOverlap(pages)
+      if (errors.length) fail([...errors, ...warnings.map((w) => `aviso: ${w}`)].join('\n         '))
       return { warnings }
     },
   },

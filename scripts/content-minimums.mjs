@@ -15,11 +15,29 @@ export const ARTICLE_WORD_EXCEPTIONS = Object.freeze([
   { path: '/pt-br/gerador-de-dados/blog/como-gerar-dados-ficticios-para-testes', subida: 'A14' },
 ])
 
+/**
+ * Temporary exceptions to the repeated-content rule (scripts/content-overlap.mjs), same logic as
+ * ARTICLE_WORD_EXCEPTIONS: a pair that still repeats content only warns; a pair that no longer
+ * repeats, or whose page left the sitemap, fails until removed. Any new pair fails.
+ */
+export const OVERLAP_EXCEPTIONS = Object.freeze([
+  // FAQ "Quem começa tem vantagem?" in the post and in the guide
+  { pair: ['/pt-br/jogos/blog/como-jogar-jogo-da-velha', '/pt-br/jogos/tool/jogo-da-velha'], subida: 'A11' },
+  // hub and tool share <title> and <h1> ("Gerador de dados")
+  { pair: ['/pt-br/gerador-de-dados', '/pt-br/gerador-de-dados/tool/gerador-de-dados'], subida: 'A14' },
+])
+
+/** HTML of <main> (or <article>), '' when there is none. */
+export function mainHtml(body) {
+  const m = body.match(/<main[\s\S]*?<\/main>/) || body.match(/<article[\s\S]*?<\/article>/)
+  return m ? m[0] : ''
+}
+
 /** Visible text of <main> (or <article>), without scripts, styles, comments and tags. */
 export function mainText(body) {
-  const m = body.match(/<main[\s\S]*?<\/main>/) || body.match(/<article[\s\S]*?<\/article>/)
-  if (!m) return ''
-  return m[0]
+  const html = mainHtml(body)
+  if (!html) return ''
+  return html
     .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<[^>]+>/g, ' ')

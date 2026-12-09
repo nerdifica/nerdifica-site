@@ -61,6 +61,21 @@ exceções temporárias ficam num lugar só, `scripts/content-minimums.mjs` (`MI
 abaixo de 900 gera só aviso (`WARN`); artigo da lista que já chegou a 900, ou que saiu do sitemap, reprova
 até ser tirado da lista, para que ela só diminua. Artigo novo nunca entra na lista.
 
+**Texto repetido entre páginas (check `A01-DUP`, `scripts/content-overlap.mjs`):** compara todo par de
+páginas do sitemap e reprova quando há
+- contenção acima de **10%**: parte dos shingles de 8 palavras do texto de uma página (normalizado:
+  minúsculas, sem pontuação) encontrada na outra. Não contam o texto de componentes (links e cards,
+  `<nav>`, `<aside>` como a caixa do autor, avisos `[data-notice]`), os shingles presentes em metade ou
+  mais das páginas, nem páginas com menos de 20 shingles próprios (hubs e listagens);
+- bloco igual de **25+ palavras** (parágrafo, item de lista, célula, resposta de FAQ);
+- a mesma **pergunta de FAQ** (`<details><summary>` ou JSON-LD `FAQPage`);
+- `<title>`, `<h1>` ou meta description iguais.
+
+Problemas que já estão no ar ficam em `OVERLAP_EXCEPTIONS` (mesmo arquivo das exceções de palavras e mesma
+regra: par ainda repetido = aviso; par que não repete mais = erro até sair da lista; par novo = erro).
+Os limites ficam em `OVERLAP`, com testes em `scripts/content-overlap.test.mjs`. Para o post e o guia da
+mesma ferramenta não competirem: o post fica com conceito, exemplos e fontes; o guia, com o "como usar".
+
 ## CSP de scripts
 
 O servidor gera um nonce por requisição (`server/plugins/csp.ts`, hook `render:html`), coloca
