@@ -54,6 +54,13 @@ Todas vazias por padrão (recurso desligado). As `NUXT_PUBLIC_*` valem no build 
 Teste de aceite da Fase 0 (use os mesmos valores com que o servidor subiu):
 `node scripts/adsense-phase0-check.mjs http://localhost:3000 [--allow-placeholders]`.
 
+**Mínimo de conteúdo (gate A01):** o mesmo script exige palavras no `<main>` de cada página do sitemap:
+**600** em toda ferramenta (check `F0.6`) e **900** em todo artigo pt-br (check `A01`). Os mínimos e as
+exceções temporárias ficam num lugar só, `scripts/content-minimums.mjs` (`MIN_WORDS` e
+`ARTICLE_WORD_EXCEPTIONS`, com testes em `scripts/content-minimums.test.mjs`). Artigo da lista de exceções
+abaixo de 900 gera só aviso (`WARN`); artigo da lista que já chegou a 900, ou que saiu do sitemap, reprova
+até ser tirado da lista, para que ela só diminua. Artigo novo nunca entra na lista.
+
 ## CSP de scripts
 
 O servidor gera um nonce por requisição (`server/plugins/csp.ts`, hook `render:html`), coloca
