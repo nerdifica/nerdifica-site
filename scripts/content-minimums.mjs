@@ -10,7 +10,6 @@ export const MIN_WORDS = Object.freeze({ tool: 600, article: 900 })
  * an entry that already reaches the minimum, or that left the sitemap, fails the check.
  */
 export const ARTICLE_WORD_EXCEPTIONS = Object.freeze([
-  { path: '/pt-br/financas/blog/como-calcular-juros-compostos', subida: 'A03' },
 ])
 
 /**

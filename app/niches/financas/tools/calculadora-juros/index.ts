@@ -9,17 +9,17 @@ export default {
     en: 'interest-calculator',
   },
   name: {
-    'pt-br': 'Calculadora de Juros Compostos',
+    'pt-br': 'Calculadora de Juros Compostos com Aporte Mensal',
     es: 'Calculadora de Interés Compuesto',
     en: 'Compound Interest Calculator',
   },
   description: {
-    'pt-br': 'Calcule juros compostos informando capital, taxa e tempo.',
+    'pt-br': 'Simule juros compostos com aporte mensal: informe valor inicial, taxa ao mês ou ao ano e prazo, e veja montante, juros, gráfico e tabela.',
     es: 'Calcula el interés compuesto informando capital, tasa y tiempo.',
     en: 'Calculate compound interest from principal, rate and time.',
   },
   keywords: {
-    'pt-br': ['calculadora de juros', 'juros compostos', 'matemática financeira'],
+    'pt-br': ['calculadora de juros compostos', 'juros compostos com aporte mensal', 'simulador de juros'],
     es: ['calculadora de interes', 'interes compuesto'],
     en: ['compound interest calculator', 'interest calculator'],
   },
@@ -37,7 +37,7 @@ export default {
         en: 'How does the calculation work?',
       },
       answer: {
-        'pt-br': 'Aplicamos a fórmula M = C x (1 + i)^t sobre os valores informados.',
+        'pt-br': 'A calculadora soma os juros e o aporte ao saldo, mês a mês, com taxa constante, e mostra o total no fim do prazo.',
         es: 'Aplicamos la fórmula M = C x (1 + i)^t sobre los valores informados.',
         en: 'We apply the formula M = C x (1 + i)^t to the values provided.',
       },
