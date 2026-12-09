@@ -138,6 +138,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Day of the build: re-runs the runtime apt-get upgrade once a day (see Dockerfile).
+      - name: Day for the apt upgrade layer
+        id: apt_refresh
+        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
       - name: Build (load locally for the scan)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -153,6 +157,7 @@ jobs:
             NUXT_PUBLIC_GA_ID=${{ vars.NUXT_PUBLIC_GA_ID }}
             NUXT_PUBLIC_GA_CONSENT_REST=${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
             NUXT_ENABLED_LOCALES=${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
+            APT_REFRESH=${{ steps.apt_refresh.outputs.day }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -188,6 +193,7 @@ jobs:
             NUXT_PUBLIC_GA_ID=${{ vars.NUXT_PUBLIC_GA_ID }}
             NUXT_PUBLIC_GA_CONSENT_REST=${{ vars.NUXT_PUBLIC_GA_CONSENT_REST }}
             NUXT_ENABLED_LOCALES=${{ vars.NUXT_ENABLED_LOCALES || 'pt-br' }}
+            APT_REFRESH=${{ steps.apt_refresh.outputs.day }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
