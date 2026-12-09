@@ -1,82 +1,73 @@
 ---
-title: Guia da calculadora de juros compostos
-description: Como usar a calculadora de juros compostos, a fórmula por trás dela, um exemplo conferido e os limites da simulação.
+title: Como usar a calculadora de juros compostos com aportes
+description: Guia campo a campo da calculadora de juros compostos com aporte mensal, com a leitura do resultado, do gráfico de evolução e da tabela por ano ou mês a mês, além dos limites da simulação.
 sources:
-  - title: Banco Central do Brasil — Taxa Selic
-    url: https://www.bcb.gov.br/controleinflacao/taxaselic
+  - title: Banco Central do Brasil — Calculadora do Cidadão
+    url: https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormCorrecaoValores.do?method=exibirFormCorrecaoValores
   - title: Banco Central do Brasil — Cidadania financeira
     url: https://www.bcb.gov.br/cidadaniafinanceira
 faq:
-  - question: Qual a diferença entre juros simples e juros compostos?
-    answer: Nos juros simples, a taxa incide sempre sobre o capital inicial. Nos compostos, incide sobre o capital mais os juros já acumulados. Com R$ 1.000 a 1% ao mês durante 12 meses, os simples rendem R$ 120,00 e os compostos, R$ 126,83.
-  - question: A taxa que informo precisa estar no mesmo período do tempo?
-    answer: Sim. Se a taxa é mensal, o número de períodos deve estar em meses; se é anual, em anos. A calculadora não converte unidades, apenas aplica a fórmula aos valores digitados.
-  - question: Como converter uma taxa anual em mensal?
-    answer: Use a taxa equivalente, e não a divisão por 12. Uma taxa de 12% ao ano equivale a (1,12)^(1/12) − 1 ≈ 0,949% ao mês. Dividir por 12 daria 1% ao mês, que acumula mais de 12% em um ano.
-  - question: O resultado considera imposto de renda, inflação ou taxas?
-    answer: Não. O valor é bruto e nominal. Impostos, tarifas e a perda do poder de compra pela inflação reduzem o ganho real e dependem do produto e da época.
-  - question: Posso usar o resultado para decidir um investimento ou um empréstimo?
-    answer: Use como referência de ordem de grandeza. Para decidir, confira as condições reais no contrato ou no site da instituição e, se precisar, procure um profissional habilitado.
-updatedAt: '2026-12-02'
+  - question: O aporte entra no começo ou no fim do mês?
+    answer: No fim. A calculadora faz os juros do mês incidirem sobre o saldo que já existia e só depois soma o aporte, que começa a render a partir do mês seguinte. Se você costuma depositar logo no início do mês, o resultado real pode ser um pouco maior que o simulado.
+  - question: Por que a tabela abre mostrando anos e não meses?
+    answer: Para prazos acima de 24 meses, a leitura por ano é mais curta e deixa a tendência mais visível. Use o botão "mês a mês" quando quiser conferir cada depósito. Em prazos de até dois anos, a tabela já abre mês a mês.
+  - question: Posso deixar o valor inicial em zero?
+    answer: Pode, desde que haja um aporte mensal maior que zero. Se os dois campos ficarem zerados, a calculadora pede que você informe pelo menos um deles, em vez de mostrar um resultado vazio.
+  - question: O que significa "mostrar todas" embaixo da tabela mês a mês?
+    answer: Para não alongar a página, a tabela mensal exibe as 60 primeiras linhas. O botão libera o restante, até o último mês do prazo escolhido.
+  - question: Digitei 1,5 e o resultado parece pequeno. O que verificar?
+    answer: Confira o seletor ao lado da taxa. Se estiver em "ao ano", 1,5% é uma taxa baixa, mas se você pensava em 1,5% ao mês, troque para "ao mês". O mesmo vale para o prazo, que pode estar em anos ou em meses.
+updatedAt: '2026-12-09'
 ---
 
-## O que é a calculadora de juros compostos
+## Para que serve esta calculadora
 
-Esta ferramenta mostra quanto um valor cresce quando os juros de cada período são somados ao capital e passam a render também. É o efeito conhecido como "juros sobre juros". Serve tanto para entender uma aplicação que cresce com o tempo quanto uma dívida que cresce se ninguém a paga.
+Esta ferramenta simula quanto um dinheiro aplicado cresce quando os rendimentos de cada mês se somam ao saldo. Você informa quanto tem no começo, quanto pretende guardar a cada mês, a taxa e por quanto tempo, e a página devolve o valor final, quanto saiu do seu bolso e quanto veio de juros. Também mostra a evolução em um gráfico e em uma tabela.
 
-Ela é uma ferramenta de estudo e de simulação. Não recomenda produto algum e não consulta taxas de nenhuma instituição: o resultado depende só dos três números que você digita.
+Ela serve para estudar cenários, comparar prazos e entender a ordem de grandeza de uma meta. Não consulta taxas de instituição nenhuma e não indica produto: o resultado depende apenas dos quatro campos que você preenche. Para entender o conceito por trás dos números, leia o artigo [como calcular juros compostos](/pt-br/financas/blog/como-calcular-juros-compostos).
 
-## Como usar
+## Como preencher cada campo
 
-1. Em **Capital inicial**, informe o valor de partida, por exemplo 1000.
-2. Em **Taxa de juros (% ao período)**, digite a taxa como porcentagem. Para 1%, digite 1; para meio por cento, 0,5.
-3. Em **Número de períodos**, informe por quantos períodos a taxa será aplicada.
-4. Leia o **Montante final** (capital mais juros) e os **Juros acumulados** (só a parte que rendeu). Os valores aparecem com duas casas decimais, e o resultado muda enquanto você edita os campos.
+1. **Valor inicial.** Digite quanto você aplica no começo, por exemplo 1.000,00. Se pretende apenas fazer depósitos mensais, deixe em zero. Ao sair do campo, o valor é reformatado com vírgula e separador de milhar.
+2. **Aporte mensal.** Informe quanto será somado ao saldo ao fim de cada mês. O valor é sempre o mesmo ao longo de todo o prazo; a ferramenta não reajusta o aporte com o tempo.
+3. **Taxa de juros.** Digite o número sem o símbolo de porcentagem e escolha ao lado se ele é "ao mês" ou "ao ano". Aceitamos vírgula ou ponto como separador decimal.
+4. **Prazo.** Digite um número inteiro e escolha entre meses e anos. O limite é de 600 meses, que equivalem a 50 anos.
 
-O ponto mais importante é manter a coerência: taxa mensal pede tempo em meses, taxa anual pede tempo em anos. A calculadora não faz essa conversão sozinha.
+O resultado se atualiza enquanto você digita. Se algum campo estiver fora do limite, ele ganha uma borda de destaque e uma mensagem logo abaixo, explicando a faixa aceita. Enquanto houver erro, o resultado fica oculto para você não ler um número calculado com dado inválido.
 
-## A fórmula
+## Cuidados ao digitar a taxa
 
-O cálculo usa a fórmula clássica da matemática financeira:
+O erro mais comum é misturar a unidade da taxa com a do prazo. A calculadora não adivinha o que você quis dizer: ela usa exatamente o que está escolhido nos seletores. Antes de ler o resultado, confira se a taxa e o prazo estão na unidade que você tinha em mente.
 
-```
-M = C × (1 + i)^t
-```
+Quando a taxa é anual, a ferramenta converte para mensal antes de calcular e mostra a taxa mensal equivalente no painel de resultado. Esse número ajuda a conferir se a conversão bate com o que a sua instituição informou. Taxas com muitas casas decimais podem ser digitadas inteiras, sem arredondar.
 
-- **M** é o montante final;
-- **C** é o capital inicial;
-- **i** é a taxa por período, em forma decimal (1% vira 0,01);
-- **t** é o número de períodos.
+## Como ler o resultado
 
-Os juros acumulados são simplesmente J = M − C. Na ferramenta, a taxa é digitada em porcentagem e dividida por 100 antes de entrar na fórmula.
+- **Montante final:** é o saldo ao fim do prazo, já somando tudo o que você depositou e tudo o que rendeu. É o número em destaque.
+- **Total investido:** o valor inicial mais todos os aportes mensais. É o dinheiro que saiu do seu bolso.
+- **Juros acumulados:** a diferença entre o montante e o total investido, acompanhada da fatia do montante que veio dos juros. Quanto maior o prazo, maior costuma ser essa fatia.
+- **Prazo:** a duração em meses, com a conversão para anos e meses quando passar de doze.
 
-## Exemplo calculado
+Um leitor de tela anuncia o montante e os juros uma vez por mudança, cerca de um segundo depois da última tecla, para não interromper a digitação.
 
-Suponha R$ 1.000,00 a 1% ao mês durante 12 meses.
+## Como ler o gráfico de evolução
 
-- i = 1% = 0,01
-- (1,01)^12 ≈ 1,126825
-- M = 1.000 × 1,126825 ≈ **R$ 1.126,83**
-- J = 1.126,83 − 1.000 = **R$ 126,83**
+O gráfico usa barras empilhadas. A parte escura de cada barra é o total investido até aquele período, e a parte colorida são os juros acumulados. A altura inteira da barra é o saldo. Em prazos de até 24 meses, há uma barra por mês; acima disso, uma barra por ano.
 
-Para comparar, no regime de juros simples o rendimento seria 1.000 × 0,01 × 12 = R$ 120,00. A diferença de R$ 6,83 é o efeito dos juros que renderam juros. Com mais tempo ou taxas maiores, essa diferença cresce de forma acelerada, e é por isso que o prazo pesa tanto.
+Quando o prazo tem dois anos ou mais e os juros dos últimos doze meses superam os dos primeiros doze, uma frase abaixo do gráfico compara os dois valores com os seus números. Passe o mouse ou toque em uma barra para ver os valores exatos. Quem não enxerga o gráfico encontra os mesmos números na tabela, logo abaixo.
 
-Um segundo caso: R$ 5.000,00 a 0,8% ao mês por 24 meses. (1,008)^24 ≈ 1,210745, então M ≈ R$ 6.053,73 e os juros somam R$ 1.053,73. Você pode digitar esses valores na calculadora para conferir.
+## Como ler a tabela
 
-## Taxa anual e taxa mensal
+A tabela traz, para cada período, os aportes feitos, os juros daquele período, o total investido, os juros acumulados e o saldo. Em prazos longos, ela abre por ano. O último ano pode aparecer incompleto, por exemplo "Ano 3 (6 meses)", quando o prazo não é múltiplo de doze.
 
-Um erro comum é dividir a taxa anual por 12 para obter a mensal. Isso funciona no regime simples, mas não no composto. A taxa mensal equivalente a uma taxa anual i_a é (1 + i_a)^(1/12) − 1. Para 12% ao ano, isso dá cerca de 0,949% ao mês. Se preferir trabalhar em anos, basta digitar a taxa anual e o tempo em anos.
+Use os botões "por ano" e "mês a mês" para alternar. A visão mensal mostra as primeiras 60 linhas e libera as demais em "mostrar todas". No celular, a tabela rola para os lados dentro da própria caixa, sem arrastar a página inteira.
 
-Para acompanhar a taxa básica de juros da economia, que influencia muitos produtos financeiros, consulte a página da Selic no Banco Central, indicada em "Fontes" abaixo.
+## Limitações da simulação
 
-## Limitações
+- O resultado é bruto: não desconta imposto de renda, IOF, tarifas nem custos de corretagem.
+- Não corrige a inflação. O saldo final é nominal e compra menos do que o mesmo valor compraria hoje.
+- A taxa é constante durante todo o prazo, o que raramente acontece em produtos reais.
+- O aporte é sempre mensal, de valor fixo, depositado ao fim do mês.
+- Não há saques, nem mudança de valor no meio do caminho.
 
-- Não há aportes mensais: o capital é aplicado uma única vez no início.
-- O resultado é **bruto**: não desconta imposto de renda, IOF, tarifas nem inflação.
-- A taxa é constante em todos os períodos; taxas reais variam, principalmente as pós-fixadas.
-- Os valores são mostrados com duas casas decimais e sem símbolo de moeda nem separador de milhar. Entradas muito grandes de períodos podem gerar números enormes ou resultados sem sentido prático.
-- A ferramenta não faz parte de nenhuma oferta e não substitui a simulação oficial da instituição financeira.
-
-## Para ir além
-
-O artigo [Como calcular juros compostos](/pt-br/financas/blog/como-calcular-juros-compostos) explica o conceito passo a passo. Veja também a [lista de artigos de finanças](/pt-br/financas/blog) e as demais ferramentas do [nicho de finanças](/pt-br/financas). Para entender melhor produtos, taxas e direitos do consumidor, a área de Cidadania financeira do Banco Central reúne material educativo oficial.
+Por isso, trate o número como uma estimativa de ordem de grandeza. Antes de qualquer decisão, confira as condições no contrato, no site da instituição e nas informações do Banco Central. O que você faz com o resultado é de sua responsabilidade, e nada nesta página é recomendação de investimento ou de crédito.
