@@ -11,9 +11,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   nuxtApp.hook('page:finish', () => {
     const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag
+    // Never send the fragment (#...) to Google: `set` makes it the default for every later hit
+    // (engagement, scroll...), not only for this page_view.
+    const location = pageLocation(window.location.href)
+    gtag?.('set', { page_location: location })
     gtag?.('event', 'page_view', {
       page_title: document.title,
-      page_location: window.location.href,
+      page_location: location,
       page_path: window.location.pathname,
     })
   })
