@@ -52,5 +52,13 @@
   },
   "institutional": {
     "updatedAt": "Actualizado el"
+  },
+  "team": {
+    "mascot": {
+      "name": "Cruel",
+      "alt": "Foto de Cruel, el gato naranja de Nerdifica",
+      "bio": "Propietario vitalicio y rostro de la marca Nerdifica, chico de los anuncios pagado en sobres de comida y consentido de Marcus Stinghel.",
+      "roleSuffix": "de Nerdifica"
+    }
   }
 }
