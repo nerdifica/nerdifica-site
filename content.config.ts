@@ -43,6 +43,8 @@ const guideSchema = z.object({
   faq: faqSchema,
   sources: sourcesSchema,
   updatedAt: z.string().optional(),
+  // Slug of the author page (content/<locale>/autor/<slug>.md), shown in the tool page byline.
+  author: z.string().default('nerdifica'),
   draft_review: z.boolean().optional(),
 })
 
