@@ -15,8 +15,22 @@
 // for development.
 //
 // To add a check for a new task: push an entry to CHECKS with the F0.x id. `run(ctx)` returns
-// nothing on success and throws an Error (message = what is wrong) on failure.
+// nothing on success and throws an Error (message = what is wrong) on failure. It may return
+// { warnings: [...] } to pass with warnings (printed as WARN, they do not fail the run).
+//
+// Content minimums (words in <main>: tools, articles) and the temporary exceptions live in
+// scripts/content-minimums.mjs; the repeated-content rule (A01-DUP) in scripts/content-overlap.mjs.
 // ctx helpers: ctx.base, ctx.urls (all sitemap paths), ctx.get(path, opts), ctx.html(path).
+
+import {
+  ARTICLE_WORD_EXCEPTIONS,
+  MIN_WORDS,
+  OVERLAP_EXCEPTIONS,
+  checkArticleWords,
+  countWords,
+  mainText,
+} from './content-minimums.mjs'
+import { OVERLAP, checkOverlap, extractPage } from './content-overlap.mjs'
 
 const ARGS = process.argv.slice(2)
 const ALLOW_PLACEHOLDERS =
@@ -92,18 +106,6 @@ const isTool = (u) => /^\/pt-br\/[^/]+\/tool\/[^/]+$/.test(u)
 const isArticle = (u) => /^\/pt-br\/[^/]+\/blog\/.+/.test(u)
 const INSTITUTIONAL = ['sobre', 'contato', 'privacidade', 'termos']
 const isNicheHub = (u) => /^\/pt-br\/(?!autor$)[^/]+$/.test(u) && !INSTITUTIONAL.includes(u.split('/')[2])
-
-function mainText(body) {
-  const m = body.match(/<main[\s\S]*?<\/main>/) || body.match(/<article[\s\S]*?<\/article>/)
-  if (!m) return ''
-  return m[0]
-    .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&[a-z#0-9]+;/gi, 'x')
-}
-const countWords = (text) => (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,-]*/gu) || []).length
 
 function jsonLdNodes(body) {
   const nodes = []
@@ -294,14 +296,14 @@ const CHECKS = [
   },
   {
     id: 'F0.6',
-    name: 'Guia SSR em cada ferramenta (>= 600 palavras em <main>) e aviso educativo em finanças',
+    name: `Guia SSR em cada ferramenta (>= ${MIN_WORDS.tool} palavras em <main>) e aviso educativo em finanças`,
     async run(ctx) {
       const tools = ctx.urls.filter(isTool)
       if (tools.length < 3) fail(`esperava >= 3 ferramentas no sitemap, achei ${tools.length}`)
       const errors = []
       for (const url of tools) {
         const words = countWords(mainText(await html(url)))
-        if (words < 600) errors.push(`${url}: ${words} palavras (< 600)`)
+        if (words < MIN_WORDS.tool) errors.push(`${url}: ${words} palavras (< ${MIN_WORDS.tool})`)
       }
       const finance = tools.filter((u) => /^\/pt-br\/financas\//.test(u))
       if (!finance.length) errors.push('nenhuma ferramenta de finanças no sitemap')
@@ -314,6 +316,30 @@ const CHECKS = [
           errors.push(`${url}: aviso educativo de finanças ausente (precisa citar "recomendação de investimento" e "fontes oficiais")`)
       }
       if (errors.length) fail(errors.join(' | '))
+    },
+  },
+  {
+    id: 'A01',
+    name: `Todo artigo pt-br com >= ${MIN_WORDS.article} palavras em <main> (exceções temporárias: ${ARTICLE_WORD_EXCEPTIONS.length})`,
+    async run(ctx) {
+      const urls = ctx.urls.filter(isArticle)
+      if (!urls.length) fail('nenhum artigo no sitemap')
+      const articles = []
+      for (const url of urls) articles.push({ url, words: countWords(mainText(await html(url))) })
+      const { errors, warnings } = checkArticleWords(articles)
+      if (errors.length) fail([...errors, ...warnings.map((w) => `aviso: ${w}`)].join(' | '))
+      return { warnings }
+    },
+  },
+  {
+    id: 'A01-DUP',
+    name: `Sem texto repetido entre páginas (contenção <= ${OVERLAP.maxContainment * 100}%, bloco de ${OVERLAP.minBlockWords}+ palavras, FAQ, title/H1/description; exceções temporárias: ${OVERLAP_EXCEPTIONS.length})`,
+    async run(ctx) {
+      const pages = []
+      for (const url of ctx.urls) pages.push(extractPage(url, await html(url)))
+      const { errors, warnings } = checkOverlap(pages)
+      if (errors.length) fail([...errors, ...warnings.map((w) => `aviso: ${w}`)].join('\n         '))
+      return { warnings }
     },
   },
   {
@@ -560,8 +586,11 @@ async function main() {
   for (const check of CHECKS) {
     if (only.length && !only.includes(check.id)) continue
     try {
-      await check.run(ctx)
-      console.log(`PASS ${check.id}  ${check.name}`)
+      const result = await check.run(ctx)
+      const warnings = result?.warnings || []
+      if (warnings.length)
+        console.log(`WARN ${check.id}  ${check.name}\n       -> ${warnings.join('\n       -> ')}`)
+      else console.log(`PASS ${check.id}  ${check.name}`)
     } catch (err) {
       if (check.warnOnly?.() === true) {
         console.log(`WARN ${check.id}  ${check.name}\n       -> ${err.message}`)
