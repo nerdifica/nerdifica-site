@@ -34,9 +34,18 @@
     "guide": "Guía"
   },
   "error": {
-    "title": "Página no encontrada",
-    "description": "La página que buscas no existe o fue movida.",
-    "backHome": "Volver al inicio"
+    "code": "Error {code}",
+    "backHome": "Volver al inicio",
+    "notFound": {
+      "title": "¡Ups! Esta página desapareció",
+      "description": "Cruel buscó por todas partes, incluso debajo del sofá, y no encontró esta página. Quizás cambió de dirección o el enlace está mal.",
+      "imageAlt": "Dibujo de Cruel, el gato con gafas de Nerdifica, sorprendido con la pata en la boca",
+      "explore": "O explora uno de los temas:"
+    },
+    "generic": {
+      "title": "Algo salió mal",
+      "description": "Tuvimos un problema al cargar esta página. Inténtalo de nuevo en unos instantes."
+    }
   },
   "article": {
     "by": "Por",
