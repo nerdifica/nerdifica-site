@@ -9,7 +9,7 @@ export default {
     en: 'data-generator',
   },
   name: {
-    'pt-br': 'Gerador de Dados',
+    'pt-br': 'Gerador de dados fictícios para testes',
     es: 'Generador de Datos',
     en: 'Data Generator',
   },
