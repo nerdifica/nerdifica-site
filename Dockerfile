@@ -40,7 +40,10 @@ ENV NODE_ENV=production \
     PORT=3000
 # Pick up Debian security fixes newer than the base image, and drop npm/corepack: the
 # runtime only needs node, and their bundled dependencies (tar, ...) are attack surface.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+# APT_REFRESH (the build day, set by CI) busts the layer cache once a day: without it the GHA
+# cache keeps an old upgrade layer and fixes published since then never reach the image.
+ARG APT_REFRESH
+RUN echo "apt refresh: ${APT_REFRESH:-none}" && apt-get update && apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/* \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
