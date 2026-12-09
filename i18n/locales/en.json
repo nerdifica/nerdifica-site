@@ -34,9 +34,18 @@
     "guide": "Guide"
   },
   "error": {
-    "title": "Page not found",
-    "description": "The page you're looking for doesn't exist or was moved.",
-    "backHome": "Back to home"
+    "code": "Error {code}",
+    "backHome": "Back to home",
+    "notFound": {
+      "title": "Oops! This page is gone",
+      "description": "Cruel looked everywhere, even under the couch, and could not find this page. It may have moved, or the link may be wrong.",
+      "imageAlt": "Drawing of Cruel, the Nerdifica cat with glasses, surprised with a paw over its mouth",
+      "explore": "Or explore one of the topics:"
+    },
+    "generic": {
+      "title": "Something went wrong",
+      "description": "We had a problem loading this page. Please try again in a moment."
+    }
   },
   "article": {
     "by": "By",
