@@ -21,6 +21,16 @@ export const CONSENT_REGIONS = [
 export const isValidGaId = (id: unknown): id is string =>
   typeof id === 'string' && /^G-[A-Z0-9]{4,20}$/.test(id)
 
+/**
+ * URL sent to GA4 as page_location: the address without the fragment (`#...`). The fragment never
+ * reaches our server and may carry data meant only for the visitor (e.g. a secret-santa pair in a
+ * share link), so it must not reach Google either. Query strings are kept (UTM parameters).
+ */
+export const pageLocation = (href: string): string => {
+  const hash = href.indexOf('#')
+  return hash === -1 ? href : href.slice(0, hash)
+}
+
 const allKeys = (value: ConsentValue) =>
   Object.fromEntries(CONSENT_KEYS.map((key) => [key, value])) as Record<ConsentKey, ConsentValue>
 
@@ -44,7 +54,8 @@ export function buildConsentScript(gaId: string, restDefault: ConsentValue = 'de
     `gtag('consent','default',${JSON.stringify({ ...allKeys(restDefault), wait_for_update: 500 })});`,
     "gtag('set','ads_data_redaction',true);",
     "gtag('js',new Date());",
-    `gtag('config','${gaId}',{send_page_view:false});`,
+    // page_location without the fragment from the very first hit (see pageLocation()).
+    `gtag('config','${gaId}',{send_page_view:false,page_location:location.href.split('#')[0]});`,
     `var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaId}';document.head.appendChild(s);`,
   ].join('\n')
 }
