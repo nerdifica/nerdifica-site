@@ -2,7 +2,8 @@
 defineProps<{
   authorName: string
   authorPath: string
-  publishedAt: string
+  // Optional: tool guides only carry the date of their last review (updatedAt).
+  publishedAt?: string
   updatedAt?: string
 }>()
 
@@ -20,7 +21,7 @@ const { formatDate } = useContentCollections()
         class="link font-medium"
       >{{ authorName }}</NuxtLink>
     </span>
-    <span>
+    <span v-if="publishedAt">
       {{ $t('article.publishedAt') }}
       <time :datetime="publishedAt">{{ formatDate(publishedAt) }}</time>
     </span>

@@ -13,11 +13,17 @@ if (!tool) {
   throw createError({ statusCode: 404, statusMessage: 'Tool not found' })
 }
 
-const { guidesCollection } = useContentCollections()
+const { guidesCollection, authorsCollection } = useContentCollections()
 const guidePath = `/${locale.value}/${niche.slug[locale.value]}/tools/${tool.slug[locale.value]}`
 // Long-form guide (markdown), rendered on the server outside <ClientOnly>. Optional per locale.
 const { data: guide } = await useAsyncData(`guide-${guidePath}`, () =>
   queryCollection(guidesCollection.value).path(guidePath).first()
+)
+
+// Byline only when there is a guide: the author signs the written content, not the widget.
+const authorPath = guide.value ? `/${locale.value}/autor/${guide.value.author}` : ''
+const { data: author } = await useAsyncData(`author-${authorPath || 'none'}`, () =>
+  authorPath ? queryCollection(authorsCollection.value).path(authorPath).first() : Promise.resolve(null)
 )
 
 const faq = computed(() =>
@@ -54,6 +60,12 @@ useSeoMeta({
       {{ tool.name[locale] }}
     </h1>
     <p class="mt-3 text-ink-700">{{ tool.description[locale] }}</p>
+    <BlogArticleByline
+      v-if="guide && author"
+      :author-name="author.name"
+      :author-path="authorPath"
+      :updated-at="guide.updatedAt"
+    />
     <p
       v-if="tool.notice"
       role="note"

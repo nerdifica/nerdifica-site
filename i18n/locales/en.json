@@ -52,5 +52,13 @@
   },
   "institutional": {
     "updatedAt": "Updated on"
+  },
+  "team": {
+    "mascot": {
+      "name": "Cruel",
+      "alt": "Photo of Cruel, the orange cat behind Nerdifica",
+      "bio": "Lifetime owner and face of the Nerdifica brand, spokescat paid in food pouches and Marcus Stinghel’s darling.",
+      "roleSuffix": "of Nerdifica"
+    }
   }
 }

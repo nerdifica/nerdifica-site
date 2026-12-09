@@ -1,7 +1,7 @@
 ---
 title: Sobre o Nerdifica
 description: Conheça o Nerdifica, um site de ferramentas online, minijogos e artigos explicativos feito para ser simples, gratuito e útil no dia a dia.
-updatedAt: '2026-12-02'
+updatedAt: '2026-12-09'
 ---
 
 
@@ -19,7 +19,10 @@ Cada ferramenta tem um guia com explicações, exemplos e perguntas frequentes. 
 
 ## Quem faz
 
-O Nerdifica é mantido por Marcus Stinghel, de Vitória (ES). Veja a [página da pessoa autora](/pt-br/autor/nerdifica) para saber mais sobre quem escreve os textos e mantém as ferramentas.
+O Nerdifica é mantido por Marcus Stinghel, de Vitória (ES), que escreve os textos e mantém as ferramentas. Clique no card para ver o perfil completo e os artigos.
+
+::team-section
+::
 
 ## Como o site se sustenta
 

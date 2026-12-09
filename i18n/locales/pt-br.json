@@ -52,5 +52,13 @@
   },
   "institutional": {
     "updatedAt": "Atualizado em"
+  },
+  "team": {
+    "mascot": {
+      "name": "Cruel",
+      "alt": "Foto do Cruel, o gato laranja do Nerdifica",
+      "bio": "Proprietário vitalício e rosto da marca Nerdifica, garoto-propaganda remunerado com sachê e xodó do Marcus Stinghel.",
+      "roleSuffix": "do Nerdifica"
+    }
   }
 }
