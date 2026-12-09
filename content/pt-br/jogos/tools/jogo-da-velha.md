@@ -1,59 +1,81 @@
 ---
-title: Guia do jogo da velha
-description: Regras, como jogar no Nerdifica, quantas partidas existem, estratégias e o algoritmo minimax explicado de forma simples.
+title: Como usar o jogo da velha online do Nerdifica
+description: Passo a passo da ferramenta de jogo da velha para duas pessoas no mesmo aparelho, com indicador de vez, botão de reinício, uso pelo teclado e limitações.
 faq:
   - question: Dá para jogar contra o computador?
-    answer: Ainda não. Esta versão é para duas pessoas revezando o mesmo dispositivo, com X começando. Um modo contra o computador está nos planos.
-  - question: Quem começa tem vantagem?
-    answer: Sim, uma pequena. O primeiro jogador tem mais caminhos para a vitória, mas com jogadas corretas do segundo jogador a partida termina empatada.
-  - question: É possível ganhar sempre no jogo da velha?
-    answer: Não. Com os dois jogadores sem errar, o resultado é empate. Só se vence quando o adversário comete um erro, como deixar de bloquear uma linha.
-  - question: Qual a melhor primeira jogada?
-    answer: O centro ou um canto. O centro participa de 4 linhas de vitória, cada canto de 3 e cada lado de apenas 2. Começar por um lado costuma ser a pior escolha.
-  - question: O jogo guarda placar ou dados pessoais?
-    answer: Não. A partida roda no seu navegador, sem cadastro, e o tabuleiro é zerado ao reiniciar ou recarregar a página.
-updatedAt: '2026-12-02'
+    answer: Ainda não. Esta versão é feita para duas pessoas revezando o mesmo aparelho, com o X sempre abrindo a partida.  - question: O placar das partidas fica guardado?
+    answer: Não. A ferramenta mostra apenas o resultado da partida em andamento. Ao tocar em Reiniciar ou recarregar a página, o tabuleiro volta vazio e nada das partidas anteriores é registrado.
+  - question: Posso escolher jogar com o O ou decidir quem abre?
+    answer: O símbolo inicial é fixo, o X sempre abre. Para alternar quem começa, basta os jogadores trocarem de papel a cada partida, combinando entre si quem fica com o X na rodada seguinte.
+  - question: Por que uma casa não responde ao toque?
+    answer: Casas já marcadas ficam travadas para impedir que uma jogada seja apagada. Depois que alguém vence, o tabuleiro inteiro também trava. Nesse caso, use o botão Reiniciar para começar outra rodada.
+  - question: Preciso instalar algo ou criar conta?
+    answer: Não. A ferramenta abre direto no navegador do celular, tablet ou computador, sem cadastro e sem download. Basta acessar a página e começar a marcar as casas.
+updatedAt: '2026-12-09'
 ---
 
-## O que é o jogo da velha
+Esta página reúne o passo a passo da ferramenta de jogo da velha do Nerdifica: o que aparece na tela, como duas pessoas jogam no mesmo aparelho, como recomeçar e o que a versão atual ainda não faz. Se a ideia é entender as regras a fundo e melhorar suas jogadas, o artigo indicado no fim da página trata disso.
 
-O jogo da velha, também chamado de "X e O" em muitos lugares, é um dos jogos de tabuleiro mais simples que existem. Dois jogadores disputam em uma grade 3×3, com 9 casas. Uma partida leva poucos minutos, não exige cadastro e funciona bem para treinar raciocínio lógico, ocupar uma espera ou ensinar a ideia de planejar jogadas à frente.
+## O que aparece na tela
 
-## Como jogar aqui
+A ferramenta é enxuta e tem só três elementos:
 
-O jogo é para duas pessoas no mesmo dispositivo:
+- **Mensagem de status**, no alto. Durante a partida ela mostra "Vez de X" ou "Vez de O", indicando quem deve marcar agora. Quando alguém fecha uma trinca, a mensagem muda para "Vitória de X!" ou "Vitória de O!". Se o tabuleiro encher sem vencedor, aparece "Empate!".
+- **Tabuleiro de nove casas**, em três linhas e três colunas. Cada casa é um botão. Ao ser tocada, recebe a letra de quem está na vez.
+- **Botão Reiniciar**, logo abaixo do tabuleiro. Ele limpa todas as casas e devolve a vez ao X.
 
-1. O X começa. O indicador "Vez de" mostra quem joga.
-2. Toque ou clique em uma casa vazia para marcar o símbolo do jogador da vez.
-3. Os jogadores se alternam até que alguém forme uma linha, coluna ou diagonal de três símbolos iguais.
-4. A linha vencedora é destacada e a mensagem mostra o vencedor. Se as nove casas forem preenchidas sem vencedor, o resultado é empate.
-5. Use **Reiniciar** para começar outra partida.
+Não há menus, configurações nem janelas extras. Tudo o que você precisa para uma rodada está nessa área.
 
-Casas ocupadas ficam desabilitadas e, depois que alguém vence, o tabuleiro trava até o reinício.
+## Como jogar a dois no mesmo aparelho
 
-## As regras em detalhe
+A ferramenta foi pensada para duas pessoas dividindo um celular, um tablet ou um computador. Um roteiro simples:
 
-Existem oito combinações vencedoras: três linhas, três colunas e duas diagonais. A cada jogada, o programa verifica se alguma delas está completa com o mesmo símbolo. Se não, e se ainda houver casa livre, o jogo segue; se o tabuleiro está cheio, é empate. Como as jogadas se alternam, o X sempre faz as jogadas 1, 3, 5, 7 e 9, e o O as jogadas 2, 4, 6 e 8, de modo que só o X pode vencer na nona jogada.
+1. Combinem quem fica com o X e quem fica com o O. O X sempre faz a primeira marca.
+2. Confira a mensagem de status: no começo ela mostra "Vez de X".
+3. Quem está com o X toca ou clica em qualquer casa vazia. A letra aparece na casa e a mensagem passa a indicar a vez do O.
+4. Passem o aparelho de mão em mão (ou apenas revezem o dedo na tela) até a partida acabar.
+5. Quando houver vitória, as três casas da trinca ganham um destaque colorido e a mensagem anuncia o vencedor. Em caso de empate, a mensagem avisa.
+6. Toquem em **Reiniciar** para a próxima rodada.
 
-## Algoritmo e matemática do jogo
+Uma dica para rodadas justas: como o X sempre abre, troquem os papéis a cada partida. Assim cada pessoa começa metade das vezes.
 
-O espaço de possibilidades é pequeno. Considerando todas as sequências de jogadas que terminam em vitória ou empate, existem 255.168 partidas distintas: 131.184 vencidas pelo X, 77.904 pelo O e 46.080 empates. O número de posições diferentes que podem aparecer no tabuleiro é de 5.478.
+## Regras que a ferramenta aplica sozinha
 
-Por ser tão pequeno, o jogo é resolvido por completo. O método clássico é o **minimax**: o programa avalia cada jogada possível, supõe que o adversário sempre responde da melhor forma e escolhe a jogada com o melhor resultado garantido (vitória, empate ou derrota). Aplicado ao jogo da velha, o minimax mostra que o resultado, com jogo perfeito dos dois lados, é empate. É por isso que ninguém consegue "ganhar sempre".
+Você não precisa vigiar o adversário, porque a própria tela impede jogadas inválidas:
 
-## Estratégias que funcionam
+- **Casa ocupada não aceita nova marca.** Depois de marcada, a casa fica desabilitada e não responde mais ao toque.
+- **A vez alterna automaticamente.** Não existe como marcar duas vezes seguidas com a mesma letra.
+- **Fim de jogo trava o tabuleiro.** Assim que uma trinca é formada, as casas restantes ficam bloqueadas, mesmo que ainda haja espaço livre.
+- **Empate é detectado ao preencher a última casa** sem que nenhuma trinca tenha sido completada.
 
-- **Quem começa:** prefira o centro ou um canto. O centro participa de 4 linhas vencedoras, cada canto de 3 e cada lado de 2.
-- **Quem responde:** se o primeiro jogador abrir no centro, responda em um canto. Se abrir em um canto, o centro é a resposta segura.
-- **Bloqueie sempre:** quando o adversário tiver duas marcas alinhadas e a terceira casa livre, jogue nela.
-- **Crie duas ameaças ao mesmo tempo:** a "forquilha" é a jogada que cria duas linhas de duas marcas ao mesmo tempo. O adversário só consegue bloquear uma, e você vence na outra.
+As oito trincas conferidas são as três linhas, as três colunas e as duas diagonais.
 
-Como o resultado com jogo perfeito é empate, vencer depende de o outro jogador errar. Se o seu adversário bloqueia tudo, aceite o empate como um bom resultado.
+## Reinício e placar
 
-## Limitações
+O botão Reiniciar funciona a qualquer momento, inclusive no meio de uma partida, e não pede confirmação. Use-o com cuidado se a rodada ainda estiver em andamento, porque as marcas somem na hora. Recarregar a página tem o mesmo efeito.
 
-Esta versão não tem modo contra o computador, placar acumulado, nem jogo online entre dispositivos diferentes. O tabuleiro é sempre 3×3 e a partida começa sempre com o X. O jogo é para o público geral e não coleta dados pessoais.
+A ferramenta não mantém placar. Se vocês quiserem disputar uma melhor de cinco, por exemplo, anotem as vitórias num papel ou no bloco de notas do celular.
 
-## Para ir além
+## Uso pelo teclado
 
-Leia o artigo [Como jogar jogo da velha e vencer sempre](/pt-br/jogos/blog/como-jogar-jogo-da-velha), veja a [lista de artigos de jogos](/pt-br/jogos/blog) e as outras opções do [nicho Jogos](/pt-br/jogos).
+As casas e o botão Reiniciar são botões comuns de página, então dá para jogar sem mouse:
+
+- **Tab** avança para a próxima casa disponível e **Shift + Tab** volta para a anterior.
+- **Enter** ou **Espaço** marca a casa que está com o foco.
+- Casas já marcadas ficam desabilitadas e, por isso, são puladas pelo Tab. Isso agiliza a navegação, mas muda a ordem dos saltos ao longo da partida.
+- Depois de uma vitória, o Tab deixa de parar nas casas, que ficam travadas, e segue até o botão Reiniciar.
+
+Com leitor de tela, cada casa é anunciada pela posição e pelo conteúdo, contando de 1 a 9 da esquerda para a direita e de cima para baixo: "Casa 5: vazia" ou "Casa 1: X". Assim dá para acompanhar o tabuleiro sem vê-lo.
+
+## Limitações da versão atual
+
+- Não há partida pela internet entre aparelhos diferentes.
+- O tabuleiro tem tamanho fixo de três por três, sem variações.
+- Não existe botão de desfazer: uma marca feita por engano só sai reiniciando a rodada.
+- Modo contra o computador, troca de símbolos e placar: veja as perguntas frequentes abaixo.
+
+A partida roda inteira no navegador, sem cadastro e sem envio de jogadas para nenhum servidor.
+
+## Para aprender a jogar melhor
+
+Regras, origem do jogo, aberturas, o truque das duas ameaças simultâneas e a explicação de por que a partida perfeita termina sem vencedor estão no artigo [Jogo da velha: regras, estratégia e por que a partida perfeita empata](/pt-br/jogos/blog/como-jogar-jogo-da-velha). Para outros conteúdos, veja a [lista de artigos de jogos](/pt-br/jogos/blog) e o [nicho Jogos](/pt-br/jogos).

@@ -27,6 +27,7 @@ const { board, currentPlayer, winner, winningLine, isDraw, play, reset } = useTi
             ? 'border-primary-500 bg-primary-500/15 text-primary-400 shadow-glow'
             : 'border-border bg-elevated text-ink-950 enabled:hover:border-primary-500/60'
         "
+        :aria-label="`Casa ${index + 1}: ${cell || 'vazia'}`"
         :disabled="!!cell || !!winner"
         @click="play(index)"
       >
