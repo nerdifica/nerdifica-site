@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24.23.0-slim AS deps
+FROM node:26.14.0-slim AS deps
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 RUN npm ci
 
-FROM node:24.23.0-slim AS build
+FROM node:26.14.0-slim AS build
 WORKDIR /app
 # Build-time values baked into the bundle. Everything except NUXT_ENABLED_LOCALES can also be
 # overridden at runtime (container environment) by the same NUXT_PUBLIC_* name.
@@ -33,7 +33,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-FROM node:24.23.0-slim AS runtime
+FROM node:26.14.0-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
