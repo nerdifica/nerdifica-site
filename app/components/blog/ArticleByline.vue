@@ -7,7 +7,7 @@ defineProps<{
   updatedAt?: string
 }>()
 
-const { formatDate } = useContentCollections()
+const formatDate = useFormatDate()
 </script>
 
 <template>

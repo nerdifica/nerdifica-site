@@ -43,6 +43,7 @@ useSeoMeta({
 <template>
   <div class="flex min-h-screen flex-col">
     <NuxtRouteAnnouncer />
+    <NuxtLoadingIndicator color="#f87a02" />
     <AppHeader />
     <div class="flex-1">
       <NuxtPage />

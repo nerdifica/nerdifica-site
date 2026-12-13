@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
 const { locale, t } = useI18n()
-const { blogCollection } = useContentCollections()
 const { getNicheBySlug, getToolsByNiche } = useNiches()
 
 const niche = getNicheBySlug(locale.value, route.params.niche as string)
@@ -11,13 +10,7 @@ if (!niche) {
 
 const tools = getToolsByNiche(niche.id)
 
-const { data: articles } = await useAsyncData(`niche-articles-${locale.value}-${niche.id}`, () =>
-  queryCollection(blogCollection.value)
-    .where('niche', '=', niche.id)
-    .order('publishedAt', 'DESC')
-    .limit(6)
-    .all()
-)
+const { data: articles } = await useArticles({ niche: niche.id, limit: 6 })
 
 // A variable, not a literal in the call: the parameter type only lists the enabled locales, and
 // es/en stay here for when they come back (NUXT_ENABLED_LOCALES).

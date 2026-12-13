@@ -1,21 +1,17 @@
 <script setup lang="ts">
 const route = useRoute()
 const { locale, t } = useI18n()
-const { authorsCollection, blogCollection } = useContentCollections()
 
 const slug = route.params.slug as string
 const path = `/${locale.value}/autor/${slug}`
 
-const { data: author } = await useAsyncData(path, () =>
-  queryCollection(authorsCollection.value).path(path).first()
-)
-if (!author.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Author not found' })
-}
-
-const { data: articles } = await useAsyncData(`author-articles-${path}`, () =>
-  queryCollection(blogCollection.value).where('author', '=', slug).order('publishedAt', 'DESC').all()
-)
+// Both requests start together.
+const authorRequest = useAuthor(path)
+const articlesRequest = useArticles({ author: slug })
+const { data, error } = await authorRequest
+const author = computed(() => data.value?.page)
+if (!author.value) throw contentError(error.value, 'Author not found')
+const { data: articles } = await articlesRequest
 
 const setI18nParams = useSetI18nParams()
 setI18nParams({ [locale.value]: { slug } })
