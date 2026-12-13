@@ -102,7 +102,16 @@ function checkPage(status, html, headers) {
 // server/lib/locale-redirect.ts). [path, expected status, expected Location path or null].
 const REDIRECT_CASES = [
   ['/', 301, '/pt-br'],
-  ['/pt-br/jogos/tool/gerador-de-dados', 301, '/pt-br/gerador-de-dados/tool/gerador-de-dados'],
+  ['/pt-br/jogos/tool/gerador-de-dados', 301, '/pt-br/tech/tool/gerador-de-dados'],
+  ['/pt-br/gerador-de-dados', 301, '/pt-br/tech'],
+  ['/pt-br/gerador-de-dados/blog', 301, '/pt-br/tech/blog'],
+  ['/pt-br/gerador-de-dados/tool/gerador-de-dados', 301, '/pt-br/tech/tool/gerador-de-dados'],
+  [
+    '/pt-br/gerador-de-dados/blog/como-gerar-dados-ficticios-para-testes',
+    301,
+    '/pt-br/tech/blog/como-gerar-dados-ficticios-para-testes',
+  ],
+  ['/pt-br/gerador-de-dados/blog/smoke-nao-existe', 404, null],
   ['/es', 301, '/pt-br'],
   ['/en/finance/tool/interest-calculator', 301, '/pt-br/financas/tool/calculadora-juros'],
   ['/es/sobre', 301, '/pt-br/sobre'],

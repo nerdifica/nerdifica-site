@@ -15,7 +15,7 @@ faq:
 updatedAt: '2026-12-09'
 ---
 
-Esta página explica a tela do gerador, do primeiro clique até a hora de colar os registros na sua planilha ou no seu teste. Para entender por que usar dados fictícios em QA e quais casos de teste valem a pena, leia o artigo sobre [massa de testes e casos de borda](/pt-br/gerador-de-dados/blog/como-gerar-dados-ficticios-para-testes).
+Esta página explica a tela do gerador, do primeiro clique até a hora de colar os registros na sua planilha ou no seu teste. Para entender por que usar dados fictícios em QA e quais casos de teste valem a pena, leia o artigo sobre [massa de testes e casos de borda](/pt-br/tech/blog/como-gerar-dados-ficticios-para-testes).
 
 ## O que aparece quando a página abre
 

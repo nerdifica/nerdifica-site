@@ -2,7 +2,7 @@ import type { ToolConfig } from '~/types/niche'
 
 export default {
   id: 'gerador-dados',
-  nicheId: 'gerador-de-dados',
+  nicheId: 'tech',
   slug: {
     'pt-br': 'gerador-de-dados',
     es: 'generador-de-datos',

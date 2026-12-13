@@ -1,7 +1,7 @@
 ---
 title: 'Dados fictícios em testes de software: massa de testes e casos de borda'
 description: Por que evitar dados de pessoas reais em QA, como montar uma massa de testes, como funciona o dígito verificador do CPF e quais casos de teste cobrir em formulários.
-niche: gerador-de-dados
+niche: tech
 keywords:
   - dados fictícios para testes
   - massa de testes
@@ -75,4 +75,4 @@ Repare que muitos desses casos não dependem de gerar volume, e sim de escolher 
 
 Dados gerados para QA existem para verificar software. Eles não substituem documentos, não servem para abrir contas e não devem ser usados para se passar por outra pessoa, o que pode configurar crime. Se um registro de teste sair do ambiente para o qual foi criado, ele deixou de cumprir sua função.
 
-Para montar rapidamente uma pequena massa com CPF, telefone e nome, use o [gerador de dados fictícios para testes](/pt-br/gerador-de-dados/tool/gerador-de-dados) do Nerdifica, que roda direto no navegador.
+Para montar rapidamente uma pequena massa com CPF, telefone e nome, use o [gerador de dados fictícios para testes](/pt-br/tech/tool/gerador-de-dados) do Nerdifica, que roda direto no navegador.

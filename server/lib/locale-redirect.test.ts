@@ -6,8 +6,9 @@ const data: LocaleRedirectData = {
   niches: [
     { id: 'financas', slug: { 'pt-br': 'financas', es: 'finanzas', en: 'finance' } },
     {
-      id: 'gerador-de-dados',
-      slug: { 'pt-br': 'gerador-de-dados', es: 'generador-de-datos', en: 'data-generator' },
+      id: 'tech',
+      slug: { 'pt-br': 'tech', es: 'tech', en: 'tech' },
+      previousSlugs: ['gerador-de-dados', 'generador-de-datos', 'data-generator'],
     },
     { id: 'jogos', slug: { 'pt-br': 'jogos', es: 'juegos', en: 'games' } },
   ],
@@ -19,7 +20,7 @@ const data: LocaleRedirectData = {
     },
     {
       id: 'gerador-dados',
-      nicheId: 'gerador-de-dados',
+      nicheId: 'tech',
       slug: { 'pt-br': 'gerador-de-dados', es: 'generador-de-datos', en: 'data-generator' },
     },
     {
@@ -31,6 +32,7 @@ const data: LocaleRedirectData = {
   blogPaths: [
     '/pt-br/financas/blog/como-calcular-juros-compostos',
     '/pt-br/financas/blog/introdução-às-finanças',
+    '/pt-br/tech/blog/dados-ficticios',
   ],
   staticPaths: ['/pt-br/sobre', '/pt-br/privacidade', '/pt-br/autor/nerdifica'],
 }
@@ -44,7 +46,7 @@ describe('resolveLocaleRedirect: enabled locale', () => {
       '/pt-br',
       '/pt-br/financas',
       '/pt-br/financas/tool/calculadora-juros',
-      '/pt-br/gerador-de-dados/tool/gerador-de-dados',
+      '/pt-br/tech/tool/gerador-de-dados',
       '/pt-br/financas/blog/como-calcular-juros-compostos',
       '/pt-br/sobre',
       '/_nuxt/app.js',
@@ -56,8 +58,28 @@ describe('resolveLocaleRedirect: enabled locale', () => {
 
   it('sends a tool requested under its old niche to its current niche', () => {
     expect(resolve('/pt-br/jogos/tool/gerador-de-dados')).toBe(
-      '/pt-br/gerador-de-dados/tool/gerador-de-dados'
+      '/pt-br/tech/tool/gerador-de-dados'
     )
+  })
+
+  it('sends every page of a renamed niche to the same page under its new slug', () => {
+    expect(resolve('/pt-br/gerador-de-dados')).toBe('/pt-br/tech')
+    expect(resolve('/pt-br/gerador-de-dados/')).toBe('/pt-br/tech')
+    expect(resolve('/pt-br/gerador-de-dados/blog')).toBe('/pt-br/tech/blog')
+    expect(resolve('/pt-br/gerador-de-dados/blog/dados-ficticios')).toBe(
+      '/pt-br/tech/blog/dados-ficticios'
+    )
+    expect(resolve('/pt-br/gerador-de-dados/tool/gerador-de-dados')).toBe(
+      '/pt-br/tech/tool/gerador-de-dados'
+    )
+    expect(resolve('/es/gerador-de-dados/blog')).toBe('/pt-br/tech/blog')
+    expect(resolve('/en/data-generator')).toBe('/pt-br/tech')
+  })
+
+  it('leaves unknown pages of a renamed niche to the 404 page', () => {
+    expect(resolve('/pt-br/gerador-de-dados/blog/nao-existe')).toBeNull()
+    expect(resolve('/pt-br/gerador-de-dados/tool/nao-existe')).toBeNull()
+    expect(resolve('/pt-br/gerador-de-dados/outra/coisa')).toBeNull()
   })
 
   it('leaves unknown tools and niches to the 404 page', () => {
@@ -77,7 +99,7 @@ describe('resolveLocaleRedirect: switched-off locale', () => {
     )
     expect(resolve('/en/games/tool/tic-tac-toe')).toBe('/pt-br/jogos/tool/jogo-da-velha')
     expect(resolve('/en/data-generator/tool/data-generator')).toBe(
-      '/pt-br/gerador-de-dados/tool/gerador-de-dados'
+      '/pt-br/tech/tool/gerador-de-dados'
     )
   })
 
@@ -90,10 +112,10 @@ describe('resolveLocaleRedirect: switched-off locale', () => {
 
   it('follows a tool that moved to another niche', () => {
     expect(resolve('/es/juegos/tool/generador-de-datos')).toBe(
-      '/pt-br/gerador-de-dados/tool/gerador-de-dados'
+      '/pt-br/tech/tool/gerador-de-dados'
     )
     expect(resolve('/en/games/tool/data-generator')).toBe(
-      '/pt-br/gerador-de-dados/tool/gerador-de-dados'
+      '/pt-br/tech/tool/gerador-de-dados'
     )
   })
 

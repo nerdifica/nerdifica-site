@@ -194,7 +194,7 @@ const CHECKS = [
         ['/es/finanzas', '/pt-br/financas'],
         ['/en/games', '/pt-br/jogos'],
         ['/es/finanzas/tool/calculadora-interes', '/pt-br/financas/tool/calculadora-juros'],
-        ['/en/data-generator/tool/data-generator', '/pt-br/gerador-de-dados/tool/gerador-de-dados'],
+        ['/en/data-generator/tool/data-generator', '/pt-br/tech/tool/gerador-de-dados'],
         ['/es/juegos/blog', '/pt-br/jogos/blog'],
         ['/es/sobre', '/pt-br/sobre'],
       ]
@@ -274,7 +274,7 @@ const CHECKS = [
         for (const re of risky) if (re.test(body)) errors.push(`${url} contém ${re}`)
       }
 
-      const tool = ctx.urls.find((u) => /\/gerador-de-dados\/tool\/gerador-de-dados$/.test(u))
+      const tool = ctx.urls.find((u) => /\/tech\/tool\/gerador-de-dados$/.test(u))
       if (!tool) errors.push('página da ferramenta gerador-de-dados não está no sitemap')
       else {
         const body = await html(tool)
