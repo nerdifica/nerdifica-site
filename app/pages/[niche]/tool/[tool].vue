@@ -34,12 +34,15 @@ const faq = computed(() =>
 
 const ToolComponent = defineAsyncComponent(tool.component as never)
 
-const setI18nParams = useSetI18nParams()
-setI18nParams({
+// A variable, not a literal in the call: the parameter type only lists the enabled locales, and
+// es/en stay here for when they come back (NUXT_ENABLED_LOCALES).
+const i18nParams = {
   'pt-br': { niche: niche.slug['pt-br'], tool: tool.slug['pt-br'] },
   es: { niche: niche.slug.es, tool: tool.slug.es },
   en: { niche: niche.slug.en, tool: tool.slug.en },
-})
+}
+const setI18nParams = useSetI18nParams()
+setI18nParams(i18nParams)
 
 useSeoMeta({
   title: tool.name[locale.value],

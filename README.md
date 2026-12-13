@@ -35,7 +35,7 @@ npm run preview
 ## Checagem de tipos
 
 ```bash
-npx nuxi typecheck
+npm run typecheck
 ```
 
 ## Variáveis de ambiente (AdSense, GA4, idiomas)

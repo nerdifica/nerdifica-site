@@ -16,12 +16,15 @@ const { data: articles } = await useAsyncData(`blog-list-${locale.value}-${niche
     .all()
 )
 
-const setI18nParams = useSetI18nParams()
-setI18nParams({
+// A variable, not a literal in the call: the parameter type only lists the enabled locales, and
+// es/en stay here for when they come back (NUXT_ENABLED_LOCALES).
+const i18nParams = {
   'pt-br': { niche: niche.slug['pt-br'] },
   es: { niche: niche.slug.es },
   en: { niche: niche.slug.en },
-})
+}
+const setI18nParams = useSetI18nParams()
+setI18nParams(i18nParams)
 
 useSeoMeta({
   title: t('niche.blogTitle', { niche: niche.name[locale.value] }),
