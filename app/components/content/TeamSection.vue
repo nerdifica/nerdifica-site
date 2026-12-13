@@ -4,12 +4,9 @@
 // own. The mascot (Cruel, the cat in the logo) is a fixed card: it is never an author (no author
 // page, no Person JSON-LD), and its bio makes the joke clear, so it can't be mistaken for someone
 // who writes or reviews content.
-const { locale, t } = useI18n()
-const { authorsCollection } = useContentCollections()
+const { t } = useI18n()
 
-const { data: authors } = await useAsyncData(`team-${locale.value}`, () =>
-  queryCollection(authorsCollection.value).order('name', 'ASC').all()
-)
+const { data: authors } = await useAuthors()
 </script>
 
 <template>

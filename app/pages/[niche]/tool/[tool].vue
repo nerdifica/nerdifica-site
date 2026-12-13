@@ -13,18 +13,14 @@ if (!tool) {
   throw createError({ statusCode: 404, statusMessage: 'Tool not found' })
 }
 
-const { guidesCollection, authorsCollection } = useContentCollections()
 const guidePath = `/${locale.value}/${niche.slug[locale.value]}/tools/${tool.slug[locale.value]}`
 // Long-form guide (markdown), rendered on the server outside <ClientOnly>. Optional per locale.
-const { data: guide } = await useAsyncData(`guide-${guidePath}`, () =>
-  queryCollection(guidesCollection.value).path(guidePath).first()
-)
+const { data } = await useGuide(guidePath)
+const guide = computed(() => data.value?.page)
 
 // Byline only when there is a guide: the author signs the written content, not the widget.
 const authorPath = guide.value ? `/${locale.value}/autor/${guide.value.author}` : ''
-const { data: author } = await useAsyncData(`author-${authorPath || 'none'}`, () =>
-  authorPath ? queryCollection(authorsCollection.value).path(authorPath).first() : Promise.resolve(null)
-)
+const author = computed(() => data.value?.author)
 
 const faq = computed(() =>
   guide.value?.faq?.length

@@ -2,7 +2,6 @@
 const route = useRoute()
 const { locale, t } = useI18n()
 const { getNicheBySlug } = useNiches()
-const { blogCollection, authorsCollection } = useContentCollections()
 
 const niche = getNicheBySlug(locale.value, route.params.niche as string)
 if (!niche) {
@@ -12,18 +11,13 @@ if (!niche) {
 const slug = Array.isArray(route.params.slug) ? route.params.slug.join('/') : route.params.slug
 const path = `/${locale.value}/${route.params.niche}/blog/${slug}`
 
-const { data: article } = await useAsyncData(path, () =>
-  queryCollection(blogCollection.value).path(path).first()
-)
+const { data, error } = await useArticle(path)
+const article = computed(() => data.value?.page)
+const author = computed(() => data.value?.author)
 
-if (!article.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Article not found' })
-}
+if (!article.value) throw contentError(error.value, 'Article not found')
 
 const authorPath = `/${locale.value}/autor/${article.value.author}`
-const { data: author } = await useAsyncData(`author-${authorPath}`, () =>
-  queryCollection(authorsCollection.value).path(authorPath).first()
-)
 const authorName = computed(() => author.value?.name ?? article.value?.author ?? '')
 
 // Articles exist only in the locale they were written in: declare just this locale so that no

@@ -3,15 +3,12 @@
 const props = defineProps<{ slug: string }>()
 
 const { locale, t } = useI18n()
-const { institutionalCollection, formatDate } = useContentCollections()
+const formatDate = useFormatDate()
 
 const path = `/${locale.value}/institucional/${props.slug}`
-const { data: page } = await useAsyncData(path, () =>
-  queryCollection(institutionalCollection.value).path(path).first()
-)
-if (!page.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Page not found' })
-}
+const { data, error } = await useInstitutionalPage(path)
+const page = computed(() => data.value?.page)
+if (!page.value) throw contentError(error.value, 'Page not found')
 
 useSeoMeta({
   title: page.value.title,

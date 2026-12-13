@@ -2,19 +2,13 @@
 const route = useRoute()
 const { locale, t } = useI18n()
 const { getNicheBySlug } = useNiches()
-const { blogCollection } = useContentCollections()
 
 const niche = getNicheBySlug(locale.value, route.params.niche as string)
 if (!niche) {
   throw createError({ statusCode: 404, statusMessage: 'Niche not found' })
 }
 
-const { data: articles } = await useAsyncData(`blog-list-${locale.value}-${niche.id}`, () =>
-  queryCollection(blogCollection.value)
-    .where('niche', '=', niche.id)
-    .order('publishedAt', 'DESC')
-    .all()
-)
+const { data: articles } = await useArticles({ niche: niche.id })
 
 const setI18nParams = useSetI18nParams()
 setI18nParams({

@@ -14,21 +14,7 @@ const featuredTools = computed(() =>
   }))
 )
 
-const collectionByLocale: Record<string, 'blog_ptbr' | 'blog_es' | 'blog_en'> = {
-  'pt-br': 'blog_ptbr',
-  es: 'blog_es',
-  en: 'blog_en',
-}
-
-const { data: latestArticles } = await useAsyncData(
-  () => `home-latest-articles-${locale.value}`,
-  () =>
-    queryCollection(collectionByLocale[locale.value] ?? 'blog_ptbr')
-      .order('publishedAt', 'DESC')
-      .limit(3)
-      .all(),
-  { watch: [locale] }
-)
+const { data: latestArticles } = await useArticles({ limit: 3 })
 
 // Hero H1 is the site tagline; the word "nerd" gets the orange highlight (present in every locale).
 const taglineParts = computed(() =>
