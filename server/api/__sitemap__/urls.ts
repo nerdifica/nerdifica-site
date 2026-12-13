@@ -1,4 +1,5 @@
-import { defineSitemapEventHandler } from '#imports'
+import { queryCollection } from '@nuxt/content/server'
+import { defineSitemapEventHandler } from '#sitemap/server'
 import { enabledLocales, niches, tools } from '#niches-sitemap-data'
 import type { SitemapUrlInput } from '@nuxtjs/sitemap'
 import type { Locale } from '~/types/niche'
