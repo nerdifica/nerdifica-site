@@ -9,6 +9,7 @@ export const DEFAULT_LOCALE: Locale = 'pt-br'
 interface NicheRef {
   id: string
   slug: Record<Locale, string>
+  previousSlugs?: string[]
 }
 
 interface ToolRef {
@@ -41,7 +42,8 @@ const toolPath = (locale: Locale, data: LocaleRedirectData, tool: ToolRef): stri
  *   pt-br (old hreflang links used pt-br slugs under /es and /en). Anything else is left to 404:
  *   Google treats redirects to an unrelated page (home, hub) as soft 404s.
  * - Any locale: a tool requested under a niche it no longer belongs to goes to its current niche
- *   (e.g. /pt-br/jogos/tool/gerador-de-dados, from before the data generator got its own niche).
+ *   (e.g. /pt-br/jogos/tool/gerador-de-dados, from before the data generator left that niche).
+ * - Any locale: a niche's `previousSlugs` go to the same page under its current slug.
  */
 export function resolveLocaleRedirect(pathname: string, data: LocaleRedirectData): string | null {
   // Check the locale prefix on the raw segment first: most requests are not for a locale-prefixed
@@ -61,6 +63,9 @@ export function resolveLocaleRedirect(pathname: string, data: LocaleRedirectData
   const rest = segments.filter(Boolean)
 
   if (enabled) {
+    const renamed = data.niches.find((n) => n.previousSlugs?.includes(rest[0] ?? ''))
+    if (renamed) return pathInNiche(renamed, rest, locale, locale, data)
+
     if (rest[1] !== 'tool' || !rest[2] || rest.length !== 3) return null
     const niche = data.niches.find((n) => n.slug[locale] === rest[0])
     if (!niche) return null
@@ -76,18 +81,35 @@ export function resolveLocaleRedirect(pathname: string, data: LocaleRedirectData
   const staticPath = `/${target}/${rest.join('/')}`
   if (data.staticPaths.includes(staticPath)) return encodeURI(staticPath)
 
-  const matches = (slug: Record<Locale, string>, value: string | undefined) =>
-    value !== undefined && (slug[locale] === value || slug[target] === value)
+  const niche = data.niches.find(
+    (n) => matches(n.slug, rest[0], locale, target) || n.previousSlugs?.includes(rest[0] ?? '')
+  )
+  return niche ? pathInNiche(niche, rest, locale, target, data) : null
+}
 
-  const niche = data.niches.find((n) => matches(n.slug, rest[0]))
-  if (!niche) return null
+/** Slugs match in the locale of the old URL or in the target one. */
+const matches = (
+  slug: Record<Locale, string>,
+  value: string | undefined,
+  locale: Locale,
+  target: Locale
+) => value !== undefined && (slug[locale] === value || slug[target] === value)
+
+/** Current URL, in `target`, of the hub, tool, blog or article `rest` points to; null if none. */
+function pathInNiche(
+  niche: NicheRef,
+  rest: string[],
+  locale: Locale,
+  target: Locale,
+  data: LocaleRedirectData
+): string | null {
   const nicheHub = `/${target}/${niche.slug[target]}`
   if (rest.length === 1) return nicheHub
 
   if (rest[1] === 'tool' && rest.length === 3) {
     const tool =
-      data.tools.find((t) => t.nicheId === niche.id && matches(t.slug, rest[2])) ??
-      data.tools.find((t) => matches(t.slug, rest[2]))
+      data.tools.find((t) => t.nicheId === niche.id && matches(t.slug, rest[2], locale, target)) ??
+      data.tools.find((t) => matches(t.slug, rest[2], locale, target))
     return tool ? toolPath(target, data, tool) : null
   }
 

@@ -12,7 +12,7 @@ O Nerdifica é um site de ferramentas online, minijogos e artigos explicativos. 
 Hoje o site tem três ferramentas:
 
 - **[Calculadora de juros compostos](/pt-br/financas/tool/calculadora-juros)**, para simular como um valor cresce ao longo do tempo.
-- **[Gerador de dados para testes](/pt-br/gerador-de-dados/tool/gerador-de-dados)**, pensado para quem desenvolve e testa software.
+- **[Gerador de dados para testes](/pt-br/tech/tool/gerador-de-dados)**, pensado para quem desenvolve e testa software.
 - **[Jogo da velha](/pt-br/jogos/tool/jogo-da-velha)**, um minijogo para passar o tempo.
 
 Cada ferramenta tem um guia com explicações, exemplos e perguntas frequentes. Os artigos do blog aprofundam os assuntos e citam fontes quando tratam de números ou regras.

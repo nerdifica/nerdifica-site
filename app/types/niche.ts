@@ -6,6 +6,8 @@ export interface NicheConfig {
   id: string
   icon: string
   slug: LocalizedText
+  /** Slugs the niche had before, in any locale: their URLs answer 301 (server/lib/locale-redirect.ts). */
+  previousSlugs?: string[]
   name: LocalizedText
   description: LocalizedText
   /** Fixed educational notice shown on the niche's articles (e.g. finance: not investment advice). */
