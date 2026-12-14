@@ -1,28 +1,39 @@
-import { generateCpf, generateNome, generatePhone } from './dataGenerator'
-
-export type FieldId = 'cpf' | 'telefone' | 'nome'
-
-export const FIELDS: { id: FieldId; label: string; generate: () => string }[] = [
-  { id: 'cpf', label: 'CPF', generate: () => generateCpf() },
-  { id: 'telefone', label: 'Telefone', generate: () => generatePhone() },
-  { id: 'nome', label: 'Nome', generate: () => generateNome() },
-]
+import type { FormatoCnpj } from './cnpj'
+import { CAMPOS, CAMPOS_PADRAO, gerarLinhas, limitarQuantidade, type CampoId, type TipoPessoa } from './linhas'
 
 export function useDataGenerator() {
   const quantity = ref(5)
-  const selectedFields = ref<FieldId[]>(['cpf', 'telefone'])
-  const rows = ref<Record<FieldId, string>[]>([])
+  const tipo = ref<TipoPessoa>('fisica')
+  const formatoCnpj = ref<FormatoCnpj>('numerico')
+  // Cada tipo lembra as próprias colunas marcadas.
+  const camposPorTipo = reactive<Record<TipoPessoa, CampoId[]>>({
+    fisica: [...CAMPOS_PADRAO.fisica],
+    juridica: [...CAMPOS_PADRAO.juridica],
+  })
+  const selectedFields = computed({
+    get: () => camposPorTipo[tipo.value],
+    set: (value: CampoId[]) => {
+      camposPorTipo[tipo.value] = value
+    },
+  })
+  const activeFields = computed(() => CAMPOS[tipo.value].filter((c) => selectedFields.value.includes(c.id)))
+  const rows = ref<Partial<Record<CampoId, string>>[]>([])
+  const avisoTabela = ref('')
 
   function generate() {
-    const count = Math.min(Math.max(quantity.value, 1), 10)
-    const fields = FIELDS.filter((field) => selectedFields.value.includes(field.id))
-
-    rows.value = Array.from({ length: count }, () => {
-      const row = {} as Record<FieldId, string>
-      for (const field of fields) row[field.id] = field.generate()
-      return row
+    rows.value = gerarLinhas({
+      tipo: tipo.value,
+      formatoCnpj: formatoCnpj.value,
+      campos: selectedFields.value,
+      quantidade: limitarQuantidade(quantity.value),
     })
   }
 
-  return { quantity, selectedFields, rows, generate }
+  // Trocar o tipo ou o formato do CNPJ gera uma tabela nova na hora.
+  watch([tipo, formatoCnpj], () => {
+    generate()
+    avisoTabela.value = `Tabela de pessoa ${tipo.value === 'juridica' ? 'jurídica' : 'física'} gerada com ${rows.value.length} ${rows.value.length === 1 ? 'linha' : 'linhas'}.`
+  })
+
+  return { quantity, tipo, formatoCnpj, selectedFields, activeFields, rows, avisoTabela, generate }
 }
