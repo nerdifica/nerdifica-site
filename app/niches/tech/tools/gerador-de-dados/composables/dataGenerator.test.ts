@@ -105,3 +105,17 @@ describe('generateNome', () => {
     expect(generateNome(() => 0.999)).toBe('William Rocha')
   })
 })
+
+describe('generateEmpresa', () => {
+  it('usa ramo e sobrenome sorteados, sempre com "Teste"', async () => {
+    const { generateEmpresa } = await import('./dataGenerator')
+    expect(generateEmpresa(() => 0.5)).toEqual({
+      razaoSocial: 'Mercearia Oliveira Teste LTDA',
+      nomeFantasia: 'Mercearia Oliveira Teste',
+    })
+    expect(generateEmpresa(() => 0)).toEqual({
+      razaoSocial: 'Papelaria Almeida Teste LTDA',
+      nomeFantasia: 'Papelaria Almeida Teste',
+    })
+  })
+})
