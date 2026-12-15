@@ -1,7 +1,7 @@
 ---
 title: Termos de Uso
 description: Regras de uso do Nerdifica, incluindo o uso permitido do gerador de dados para testes de software, a natureza educativa das calculadoras e limites de responsabilidade.
-updatedAt: '2026-12-02'
+updatedAt: '2026-12-14'
 ---
 
 
@@ -24,7 +24,7 @@ Você concorda em usar o site de forma lícita e de boa-fé. É proibido:
 
 ### 2.1 Gerador de dados: somente para testes de software
 
-O gerador de dados cria registros fictícios (como números de CPF, telefones e nomes) para **testes de software, QA e ambientes de homologação**. Os números seguem apenas o formato e o cálculo dos dígitos verificadores; não são gerados a partir de dados de pessoas reais, mas um número gerado pode coincidir por acaso com um número existente.
+O gerador de dados cria registros fictícios (como números de CPF e de CNPJ, telefones, nomes de pessoas e nomes de empresas) para **testes de software, QA e ambientes de homologação**. Os números seguem apenas o formato e o cálculo dos dígitos verificadores; não são gerados a partir de dados de pessoas reais, mas um número gerado pode coincidir por acaso com um número existente.
 
 É **proibido** usar o gerador, ou os dados gerados, para:
 

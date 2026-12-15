@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { FIELDS, useDataGenerator } from './composables/useDataGenerator'
+import { CAMPOS } from './composables/linhas'
+import { useDataGenerator } from './composables/useDataGenerator'
 
-const { quantity, selectedFields, rows, generate } = useDataGenerator()
+const { quantity, tipo, formatoCnpj, selectedFields, activeFields, rows, avisoTabela, generate } = useDataGenerator()
 
 const clampedQuantity = computed({
   get: () => quantity.value,
@@ -10,14 +11,12 @@ const clampedQuantity = computed({
   },
 })
 
-const activeFields = computed(() => FIELDS.filter((field) => selectedFields.value.includes(field.id)))
-
 const copied = ref(false)
 
 function copyAll() {
   if (!rows.value.length) return
   const header = activeFields.value.map((field) => field.label).join('\t')
-  const lines = rows.value.map((row) => activeFields.value.map((field) => row[field.id]).join('\t'))
+  const lines = rows.value.map((row) => activeFields.value.map((field) => row[field.id] ?? '').join('\t'))
   navigator.clipboard.writeText([header, ...lines].join('\n'))
   copied.value = true
   setTimeout(() => {
@@ -32,8 +31,32 @@ generate()
   <div>
     <div class="flex flex-wrap items-end gap-6">
       <fieldset class="flex flex-wrap gap-4">
+        <legend class="mb-1 text-sm font-medium text-ink-700">Tipo de pessoa</legend>
+        <label class="flex items-center gap-2 text-sm text-ink-700">
+          <input v-model="tipo" type="radio" name="gd-tipo" value="fisica" class="h-4 w-4 accent-primary-500" />
+          Pessoa física
+        </label>
+        <label class="flex items-center gap-2 text-sm text-ink-700">
+          <input v-model="tipo" type="radio" name="gd-tipo" value="juridica" class="h-4 w-4 accent-primary-500" />
+          Pessoa jurídica
+        </label>
+      </fieldset>
+
+      <fieldset v-if="tipo === 'juridica'" class="flex flex-wrap gap-4">
+        <legend class="mb-1 text-sm font-medium text-ink-700">Formato do CNPJ</legend>
+        <label class="flex items-center gap-2 text-sm text-ink-700">
+          <input v-model="formatoCnpj" type="radio" name="gd-formato" value="numerico" class="h-4 w-4 accent-primary-500" />
+          Numérico
+        </label>
+        <label class="flex items-center gap-2 text-sm text-ink-700">
+          <input v-model="formatoCnpj" type="radio" name="gd-formato" value="alfanumerico" class="h-4 w-4 accent-primary-500" />
+          Alfanumérico
+        </label>
+      </fieldset>
+
+      <fieldset class="flex flex-wrap gap-4">
         <legend class="mb-1 text-sm font-medium text-ink-700">Campos</legend>
-        <label v-for="field in FIELDS" :key="field.id" class="flex items-center gap-2 text-sm text-ink-700">
+        <label v-for="field in CAMPOS[tipo]" :key="field.id" class="flex items-center gap-2 text-sm text-ink-700">
           <input
             v-model="selectedFields"
             type="checkbox"
@@ -95,5 +118,7 @@ generate()
         </table>
       </div>
     </div>
+
+    <p class="sr-only" aria-live="polite" aria-atomic="true">{{ avisoTabela }}</p>
   </div>
 </template>

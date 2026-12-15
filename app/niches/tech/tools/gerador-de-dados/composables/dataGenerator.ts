@@ -74,3 +74,16 @@ export function generatePhone(random: RandomFn = Math.random): string {
 export function generateNome(random: RandomFn = Math.random): string {
   return `${randomItem(FIRST_NAMES, random)} ${randomItem(LAST_NAMES, random)}`
 }
+
+/** Ramos usados na razão social e no nome fantasia fictícios (ordem fixa). */
+export const RAMOS = [
+  'Papelaria', 'Padaria', 'Oficina', 'Livraria', 'Farmácia', 'Mercearia', 'Gráfica', 'Floricultura', 'Confecção', 'Lavanderia',
+]
+
+/** Empresa fictícia: sorteia primeiro o ramo, depois o sobrenome. Sempre leva "Teste". */
+export function generateEmpresa(random: RandomFn = Math.random): { razaoSocial: string; nomeFantasia: string } {
+  const ramo = randomItem(RAMOS, random)
+  const sobrenome = randomItem(LAST_NAMES, random)
+  const nomeFantasia = `${ramo} ${sobrenome} Teste`
+  return { razaoSocial: `${nomeFantasia} LTDA`, nomeFantasia }
+}

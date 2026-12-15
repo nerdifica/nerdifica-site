@@ -15,9 +15,9 @@ export default {
   },
   description: {
     'pt-br':
-      'Gere registros fictícios (CPF, telefone, nome) para testes de software, QA e ambientes de homologação.',
-    es: 'Genera registros ficticios (CPF, teléfono, nombre) para pruebas de software, QA y entornos de homologación.',
-    en: 'Generate fictitious records (CPF, phone, name) for software testing, QA and staging environments.',
+      'Gere registros fictícios de pessoa física (CPF, telefone, nome) ou jurídica (CNPJ numérico ou alfanumérico, razão social) para testes de software, QA e homologação.',
+    es: 'Genera registros ficticios de persona física (CPF, teléfono, nombre) o jurídica (CNPJ numérico o alfanumérico, razón social) para pruebas de software, QA y entornos de homologación.',
+    en: 'Generate fictitious records for individuals (CPF, phone, name) or companies (numeric or alphanumeric CNPJ, company name) for software testing, QA and staging environments.',
   },
   keywords: {
     'pt-br': [
@@ -26,20 +26,22 @@ export default {
       'massa de testes',
       'gerador de telefone para testes',
       'gerador de nomes para testes',
+      'gerador de cnpj para testes',
     ],
     es: [
       'generador de cpf para pruebas',
       'datos ficticios para QA',
       'datos de prueba',
       'generador de telefono para pruebas',
+      'generador de cnpj para pruebas',
     ],
-    en: ['cpf generator for testing', 'test data generator', 'QA test data', 'mock phone number generator'],
+    en: ['cpf generator for testing', 'test data generator', 'QA test data', 'mock phone number generator', 'cnpj generator for testing'],
   },
   notice: {
     'pt-br':
-      'Dados fictícios, gerados aleatoriamente, para uso em testes de software (QA, desenvolvimento e homologação). Não use em cadastros, documentos ou serviços reais nem para se passar por outra pessoa: isso pode configurar crime (Código Penal, arts. 171 e 307).',
-    es: 'Datos ficticios, generados aleatoriamente, para pruebas de software (QA, desarrollo y homologación). No los uses en registros, documentos o servicios reales ni para hacerte pasar por otra persona: puede constituir delito (Código Penal brasileño, arts. 171 y 307).',
-    en: 'Fictitious, randomly generated data for software testing (QA, development and staging). Do not use it in real sign-ups, documents or services, or to impersonate someone: this may be a crime (Brazilian Penal Code, arts. 171 and 307).',
+      'Dados fictícios, gerados aleatoriamente, para uso em testes de software (QA, desenvolvimento e homologação). Não use em cadastros, documentos ou serviços reais nem para se passar por outra pessoa ou empresa: isso pode configurar crime (Código Penal, arts. 171 e 307).',
+    es: 'Datos ficticios, generados aleatoriamente, para pruebas de software (QA, desarrollo y homologación). No los uses en registros, documentos o servicios reales ni para hacerte pasar por otra persona o empresa: puede constituir delito (Código Penal brasileño, arts. 171 y 307).',
+    en: 'Fictitious, randomly generated data for software testing (QA, development and staging). Do not use it in real sign-ups, documents or services, or to impersonate a person or company: this may be a crime (Brazilian Penal Code, arts. 171 and 307).',
   },
   faq: [
     {
@@ -63,9 +65,9 @@ export default {
       },
       answer: {
         'pt-br':
-          'Sim. Marque os campos que quiser (CPF, telefone, nome) antes de gerar — pelo menos um precisa ficar selecionado.',
-        es: 'Sí. Marca los campos que quieras (CPF, teléfono, nombre) antes de generar — al menos uno debe quedar seleccionado.',
-        en: 'Yes. Check the fields you want (CPF, phone, name) before generating — at least one must stay selected.',
+          'Sim. Em cada tipo de pessoa, marque as colunas que quiser (CPF, telefone e nome na física; CNPJ, telefone, razão social e nome fantasia na jurídica) — pelo menos uma precisa ficar selecionada.',
+        es: 'Sí. En cada tipo de persona, marca las columnas que quieras (CPF, teléfono y nombre en la física; CNPJ, teléfono, razón social y nombre de fantasía en la jurídica) — al menos una debe quedar seleccionada.',
+        en: 'Yes. For each type of person, check the columns you want (CPF, phone and name for individuals; CNPJ, phone, company name and trade name for companies) — at least one must stay selected.',
       },
     },
   ],
