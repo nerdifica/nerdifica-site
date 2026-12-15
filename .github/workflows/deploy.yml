@@ -178,6 +178,8 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+          # Same Trivy as the weekly audit (nerdifica-infra security-audit.yml).
+          version: v0.77.0
       - name: Push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
