@@ -20,7 +20,7 @@ faq:
   - question: O tempo pesa mais que a taxa?
     answer: Nos primeiros períodos, o aporte pesa mais que o rendimento. Com o passar dos anos, os juros sobre o saldo acumulado ganham peso, e o prazo passa a ser um dos fatores mais importantes do resultado final.
 publishedAt: '2026-07-13'
-updatedAt: '2026-12-09'
+updatedAt: '2026-12-18'
 author: nerdifica
 sources:
   - title: Banco Central do Brasil — Cidadania financeira
@@ -111,6 +111,8 @@ As taxas cobradas variam por instituição e por época. Para ver números reais
 ## Como usar o conceito com cuidado
 
 Os exemplos acima partem de taxa constante, sem imposto, sem tarifas e sem inflação. Produtos reais têm regras próprias, e a taxa pode mudar durante o prazo. A simulação serve para entender a lógica e a ordem de grandeza, não para prever um valor garantido.
+
+Para estimar de cabeça em quanto tempo um valor dobra, veja o artigo sobre a [regra dos 72](/pt-br/financas/blog/regra-dos-72).
 
 Um uso simples é testar a sensibilidade: o que muda se o prazo dobrar, se o aporte subir um pouco ou se a taxa for menor do que a esperada? Outra ideia é simular o que o seu [13º salário](/pt-br/financas/tool/calculadora-13-salario) renderia se fosse guardado por alguns anos, apenas como exercício. Nada aqui é recomendação de investimento, de crédito ou de qualquer produto financeiro.
 
